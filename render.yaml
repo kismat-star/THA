@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: tha-staging
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit && npm audit --audit-level=critical && npm run build
+    startCommand: node start-staging.mjs
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 24.12.0
+      - key: THA_STAGING
+        value: enabled
+      - key: THA_STAGE_KEY
+        generateValue: true
+      - key: THA_STAGE_SEED
+        generateValue: true
+      - key: THA_INDEX
+        value: disabled
+      - key: THA_SEND
+        value: disabled
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"

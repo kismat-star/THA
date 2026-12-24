@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.private/
+.env*
+!.env.example
+*.log
+THA-Studio.html
+qa-*.jpg
+
+.next-release/
+
+.private-staging/
+

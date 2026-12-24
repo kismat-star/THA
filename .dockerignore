@@ -1,0 +1,17 @@
+*
+!app/
+!app/**
+!public/
+!public/**
+!lib/
+!lib/**
+!package.json
+!next.config.mjs
+!room.mjs
+!practice-ui.mjs
+!ui.mjs
+!shell.mjs
+!reminders.mjs
+!restore.mjs
+
+!conference.mjs

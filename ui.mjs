@@ -1,0 +1,334 @@
+import {initial,update,view,credit,titles,day} from './lib/flow.mjs'
+import {openRoom} from './room.mjs'
+import {practiceUI,prepareData,saveBlob} from './practice-ui.mjs'
+import {isBooked,when,clientCode} from './lib/practice.mjs'
+export function mount(root,offline=false,assets={}){
+const original=root.innerHTML, storageKey='tha-practice-5'
+let panels,ticker,closeRoom,db,roles={ids:[],admin:false},state,loading=false,flash='',dirty=false
+if(offline){
+ try{const saved=JSON.parse(localStorage.getItem(storageKey));db=saved?.db;roles.ids=saved?.ids||[]}catch{}
+ db??=initial(true)
+}
+const $=s=>root.querySelector(s)
+const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const img=k=>assets[k]||'/'+k+'.webp'
+const link=(route,text,cls='action')=>`<a class="${cls}" href="#${route}">${text} <span aria-hidden="true">→</span></a>`
+const label=t=>`<div class="label">${t}</div>`
+const btn=(action,text,id='',cls='action')=>`<button class="${cls}" type="button" data-action="${action}" data-id="${id}">${text}</button>`
+const input=(key,title,type='text',val='',extra='')=>`<label>${title}<input name="${key}" type="${type}" value="${escape(val)}" ${extra} ${extra.includes('optional')?'':'required'}></label>`
+const area=(key,title,val='',limit=1400,optional=false)=>`<label>${title}<textarea name="${key}" rows="4" maxlength="${limit}" ${optional?'':'required'}>${escape(val)}</textarea></label>`
+const consent=t=>`<label class="tick"><input type="checkbox" name="consent" required>${t}</label>`
+const select=(key,title,options,current='')=>`<label>${title}<select name="${key}" required>${options.map(([v,t])=>`<option value="${escape(v)}" ${v===current?'selected':''}>${escape(t)}</option>`).join('')}</select></label>`
+const form=(act,fields,submit,id='')=>`<form data-action="${act}" data-id="${id}">${fields}<button class="action">${submit} <span>→</span></button></form>`
+const displayDate=(n,z)=>new Date(n).toLocaleString('en-GB',{timeZone:z,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'})
+const usd=x=>'US$'+x.toLocaleString('en-US')
+const p=t=>`<p>${t}</p>`
+const heading=t=>`<h3>${t}</h3>`
+const ext=(url,t)=>`<a class="line" target="_blank" rel="noopener noreferrer" href="${escape(url)}">${t} ↗</a>`
+const notice=()=>offline?'<p class="warn">Offline demonstration · Use fictional details only. Saved in this browser. No messages, signatures, bookings or payments leave this device.</p>':'<p class="warn">Private staging · Test information only. Payment links are in test mode.</p>'
+const sub=(eyebrow,title,left,right)=>`<section class="wrap panel">${label(eyebrow)}<h1>${title}</h1><div class="columns"><div>${left}</div><div>${right}</div></div></section>`
+const figure=(k,alt)=>`<img class="art" src="${img(k)}" alt="${alt}">`
+let zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+const zones=Intl.supportedValuesOf('timeZone')
+const kit=()=>practiceUI({state,offline,escape,link,heading,p,form,input,area,select,consent,btn,displayDate,usd,zone,figure,titles,isBooked,when,clientCode})
+if(!zones.includes(zone))zone='UTC'
+function unavailableCheckout(){return p('Test checkout is unavailable. Please contact the founder. No payment has been taken by this page.')}
+function booking(r,call){
+ if(call&&!offline&&!state.testCheckoutReady)return heading('Private Clarity Call')+unavailableCheckout()
+ const opts=state.slots.map(t=>[t,displayDate(t,zone)])
+ return heading(call?'Choose a Private Clarity Call':'Book your first guided session')+(call?p('US$125 · We hold your selection for 20 minutes while you complete payment.'):'')+(opts.length?form(call?'reserve':'book',select('zone','Your time zone',['UTC',...zones].map(v=>[v,v.replaceAll('_',' ')]),zone)+select('slot','Available appointments',opts),call?'Hold appointment':'Confirm appointment',r.id):p('There are no open times. Please check again later.'))
+}
+function intake(r){
+ return heading('Your intake')+form('intake',select('topic','Focus for the session',r.course.topics.map(x=>[x,x]))+area('context',r.course.question)+area('goal','What would you like to change?','',900)+consent('I agree to share this intake with the founder for programme planning.'),r.completed?'Continue to agreement':'Submit for review',r.id)
+}
+const policy={
+ privacy:['Privacy policy','The enquiry uses your name, email, country and selected programme. Intake responses are intended only for you and the founder. Avoid naming a child or including sensitive medical details.','This is a draft for review. The offline demonstration saves fictional records in this browser until reset. The staging service uses a session cookie and a local database. Data retention, provider disclosures and privacy contacts require founder approval.'],
+ terms:['Website terms','This demonstration is for evaluation. It cannot create a paid appointment or a binding service agreement.','The programme proposal and signed service agreement will set out fees, scheduling and cancellation terms. These terms await the founder’s review.'],
+ disclaimer:['Professional disclaimer','The examples demonstrate reflective consulting exercises. They do not offer a diagnosis, treatment or a guaranteed outcome.','The final scope of professional services must be confirmed in the client agreement.'],
+ insights:['Client experiences','Client stories will appear here only after approval and permission to publish.','']
+}
+function payment(r,call){
+ const amount=call?125:r.amount
+ return heading(call?'Confirm your Clarity Call':'Programme payment')+(call?p(displayDate(r.call,r.zone)+' · Hold ends '+displayDate(r.hold,r.zone)):p('Programme fee '+(r.course.price?usd(r.course.price):'pending')+' · Call credit '+usd(r.credit)))+
+ (amount?p('<strong>Amount due '+usd(amount)+'</strong>')+(offline?btn('paid','Simulate payment',r.id):!state.testCheckoutReady?(r.paymentLink?p('Payment verification is unavailable. Contact the founder before trying again.'):unavailableCheckout()):r.paymentLink?ext(r.paymentLink.url,'Open Razorpay test checkout')+btn('verify','Verify payment',r.id):btn('checkout','Create test payment link',r.id)):p('The founder needs to confirm your fee.'))+
+ (call&&!r.paymentLink?btn('release','Release this time',r.id,'plain'):'')
+}
+function journey(r,path){
+ let k=r.state, body=''
+ if(k==='proposal'||k==='called'){
+ if(path==='direct'||k==='called')body=(k==='called'?p(credit(r)?'US$125 credit available through '+displayDate(r.completed+14*day,r.zone)+'.':'Your call credit period has ended.'):'')+intake(r)
+ else if(path==='call')body=booking(r,true)
+ else body=heading('How would you like to begin?')+p('Submit a short intake for review within 24 hours.')+link('proposal/'+r.id+'/direct','Direct enrolment')+'<hr>'+p('Talk through your questions first. Enrol within 14 days of the completed call to receive a US$125 credit.')+link('proposal/'+r.id+'/call','Private Clarity Call · US$125','secondary')
+ }else if(k==='review')body=p('Your intake is ready for the founder’s review. Allow up to 24 hours.')+btn('view','Refresh status',r.id)
+ else if(k==='declined')body=p('The founder has not accepted this request. Please contact the founder for further guidance.')+link('contact','Contact')
+ else if(k==='agreement')body=heading('Client Service Agreement')+(offline?form('sign',p('Sample only. The agreed programme covers guided sessions and illustrated exercises. This step demonstrates the signing order and has no legal effect.')+consent('Simulate the client signature on this example.'),'Simulate client signature',r.id):r.invited||r.signingId?p('Check your inbox for the Zoho Sign invitation. Both signatures are required.')+btn('checkSign','Refresh signature status',r.id):r.sign?ext(r.sign,'Open signing invitation'):p('Your signing invitation is being prepared.'))
+ else if(k==='counter')body=p('Waiting for the founder to countersign.')
+ else if(['due','callDue'].includes(k))body=payment(r,k==='callDue')
+ else if(k==='schedule')body=booking(r,false)
+ else if(['booked','callBooked'].includes(k)){
+ const call=k==='callBooked',url=call?r.callUrl:r.sessionUrl
+ body=heading(offline?'Sample confirmation':'Appointment confirmed')+p(displayDate(call?r.call:r.session,r.zone)+' · '+escape(r.zone))+p(call?'Clarity Call · US$125':r.course.name+' · '+usd(r.amount))+(url?ext(url,'Join Zoom session'):(offline?'<details><summary>Preview Zoom invitation</summary>'+p('Private consultation · '+((call?r.callMinutes:r.minutes)||60)+' minutes · '+displayDate(call?r.call:r.session,r.zone)+' '+escape(r.zone))+p('Sample only. No meeting was created.')+'</details>':p('Use Video + workbook at the scheduled time.')))+btn('calendar','Save calendar event',r.id,'secondary')
+ }else body=p('Your guided session has finished. Keep your completed toolkit for your own reference.')
+ if(['booked','callBooked'].includes(k))body=link('room/'+r.id,'Video + workbook')+body
+ if(['booked','done'].includes(k))body+=resources(r.course.id)
+ if(['missed','cancelled'].includes(k))body=p('Choose a new time below. Your existing payment is still on record.')
+ const left=panels.progress(r)+notice()+heading('Private programme proposal')+p(escape(r.course.structure))+p('<strong>'+(r.course.price?usd(r.course.price)+(offline?' · Illustrative price':''):'Fee awaiting confirmation')+'</strong>')+p('Prepared for '+escape(r.name))+'<hr>'+link('resume','My Journey','line')
+ return sub('Pillar 0'+r.course.pillar,r.course.name,left,label(titles[k])+body+(offline?'<hr>'+link('admin/'+r.id,'Switch to founder view','line'):''))
+}
+function manage(r){
+ let k=r.state
+ let acts=''
+ if(k==='review')acts=btn('accept','Accept intake',r.id)+btn('decline','Decline',r.id,'plain')
+ if(!offline&&k==='agreement')acts=form('links',input('sign','Zoho Sign invitation URL','url',r.sign),'Save signing invitation',r.id)
+ if(k==='counter'||!offline&&k==='agreement')acts+=form('signed',input('ref','Agreement reference','text',offline?'DEMO-AGREEMENT':'')+consent(offline?'Simulate countersigning.':'I verified both signatures in the signing service.'),'Confirm agreement',r.id)
+ if(!offline&&k==='agreement')acts=r.signingId?btn('checkSign','Check both signatures in Zoho',r.id):(!r.sign?form('requestSign',consent('Send the approved Zoho Sign template to both parties.'),'Request signatures',r.id)+'<hr>':'')+acts
+ if(k==='booked'||k==='callBooked')acts=p(displayDate(r.session||r.call,r.zone))+(offline?'':form('links',input('meet','Zoom meeting URL','url',k==='booked'?r.sessionUrl:r.callUrl),'Save meeting link',r.id))+btn('complete',k==='booked'?'Mark session complete':'Mark call complete',r.id)
+ if(!offline&&isBooked(r))acts+='<div class="memo"><button type="button" class="line" data-invite="'+r.id+'">Create private client link</button><p>Single use. Send only to the booked client. A new link replaces any unused one.</p><div class="invitation" role="status"></div></div>'
+ if(!r.course.price)acts+=form('setFee',input('fee','Programme USD','number','','min="125"'),'Set fee for enquiry',r.id)
+ if(!offline&&['booked','callBooked'].includes(k)&&state.providers?.zoom&&!(k==='booked'?r.sessionUrl:r.callUrl))acts+=form('createMeeting',consent('I checked Zoom and found no existing meeting for this booking.'),'Create Zoom meeting',r.id)
+ if(['booked','callBooked'].includes(k))acts=link('room/'+r.id+'/founder','Video + workbook')+acts
+ return sub('Founder workspace',escape(r.name),link('admin','All enquiries','line')+heading(r.course.name)+p(escape(r.email)+' · '+escape(r.country))+p(titles[k])+(r.intake?heading(escape(r.intake.topic))+p(escape(r.intake.context))+p('Goal · '+escape(r.intake.goal))+p('Received '+displayDate(r.intake.at)):'')+(r.callPaid?p('Call received · US$125'):'')+(r.agreed?p('Agreed · '+escape(r.agreementRef)+' · Credit '+usd(r.credit)):'')+(r.paid?p('Programme paid · '+usd(r.amount)):'')+r.events.map(e=>'<div class="history">'+displayDate(e.at)+' · '+titles[e.state]+'</div>').join(''),heading('Next action')+(acts||p('No action required from the founder.'))+(offline?'<hr>'+link('proposal/'+r.id,'Return to client view'):''))
+}
+function resources(course){
+ const download=(key,title)=>'<p><a class="line" download="'+key+'.pdf" href="'+(assets[key]||'/'+key+'.pdf')+'">'+title+' ↓</a></p>'
+ return '<hr>'+heading('Sample toolkits')+p('Open in Acrobat Reader and save a copy to keep your answers. Your entries stay in the PDF.')+download('THA-Workbook','Illustrated workbook · 9 pages')+state.settings.courses.filter(c=>!course||course===c.id).map(c=>download(c.name.replaceAll(' ','-')+'-Client',c.name+' · 2 pages')).join('')
+}
+function dashboard(tab,filter){
+ const s=state.settings
+ const nav=`<div class="tabs">${[['','Overview'],['clients','Clients'],['follow','Follow-ups'],['tools','Toolkits'],['reports','Reports'],['audit','Activity'],['calendar','Calendar'],['sessions','Sessions & PDFs'],['edit','Website & pricing'],['payments','Payments'],['mail','Email log']].map(([k,v])=>`<a class="${(tab||'')===k?'active':''}" href="#admin/${k}">${v}</a>`).join('')}</div>`
+ let html=''
+ if(panels.extraTab(tab))html=panels.extraTab(tab)
+ else if(tab==='edit')html=panels.profile()+form('settings',area('intro','Homepage introduction',s.intro,1600)+select('hero','Hero artwork',['building','tools','parent','work','study','foundation','structure','tower'].map(k=>[k,k]),s.hero)+area('bio','Founder biography',s.bio,1600)+area('framework','About the framework',s.framework,1600)+input('phone','WhatsApp number with country code','tel',s.phone,'data-optional')+area('caseNote','Approved case insight (leave blank to hide)',s.caseNote,1600,true)+s.courses.map(c=>heading(c.name)+input(c.id+'Price','USD · future proposals','number',c.price,'min="0" max="1000000"')+area(c.id+'Focus','Public introduction',c.focus,1000)+area(c.id+'Structure','Private proposal and inclusions',c.structure,1600)).join(''),'Save website changes')
+ else if(tab==='sessions'){
+ const status=ok=>offline?'Offline simulation':ok?'Configuration present · connection unverified':'Setup required'
+ html=(offline?link('room/sample','Try video + workbook'):'')+heading('Zoom')+p(status(state.providers?.zoom))+p('Open a booking to review its invitation. Check Zoom for an existing meeting before creating another.')+heading('Zoho Sign')+s.courses.map(c=>p(c.name+' · '+status(state.providers?.sign[c.id]))).join('')+heading('Agreements and bookings')
+ const list=state.records.filter(r=>['agreement','counter','booked','callBooked'].includes(r.state))
+ html+=(list.length?list.map(r=>link('admin/'+r.id,escape(r.name)+' · '+titles[r.state],'row')).join(''):p('No active agreements or bookings.'))+resources()
+ }
+ else if(tab==='calendar')html=panels.schedule()+heading('Availability')+form('slot',input('slot','New time · '+zone,'datetime-local'),'Add appointment')+state.slots.map(t=>`<div class="row">${displayDate(t)} ${btn('remove','Remove',t,'plain')}</div>`).join('')+heading('Reserved appointments')+state.records.map(r=>[r.call,r.session].filter(Boolean).map(x=>link('admin/'+r.id,displayDate(x)+' · '+escape(r.name),'row')).join('')).join('')
+ else if(tab==='mail')html=heading('Delivery activity')+(offline?p('Email is disabled in this demonstration.'):btn('retry','Process reminders and retry mail'))+state.messages.map(m=>p(escape(m.to)+' · '+escape(m.subject)+' · '+m.status)).join('')
+ else{
+ const pay=tab==='payments'
+ html=(pay&&!offline&&!state.testCheckoutReady?p('Test checkout is off. Set RZ_KEY and RZ_SECRET in the server environment using Razorpay test credentials, then restart the server.'):'' )+(!tab?panels.overview():'')+heading(pay?'Payments & credits':'Programme enquiries')+select('stage','Stage',[['any','All stages'],['agreements','All agreements'],...Object.entries(titles)],filter||'any')+input('search','Filter by client ID, name, email or programme','search','','data-optional')+'<div id="records">'+state.records.map(r=>`<a class="row" data-stage="${r.state}" href="#admin/${r.id}"><span><small>${clientCode(r)}</small><br><b>${escape(r.name)}</b><br>${escape(r.email)}</span><span>${r.course.name}<br>${pay?'Call '+usd(r.callPaid?125:0)+' · Credit '+usd(r.credit||0)+' · Programme '+usd(r.paid?r.amount:0):titles[r.state]}</span>↗</a>`).join('')+'</div>'+(!state.records.length?p('No enquiries yet. Select a programme to try the client journey.')+link('programmes','Explore programmes','line'):'')
+ }
+ return `<section class="wrap panel desk">${label('Founder workspace')}<h1>Practice overview</h1>${notice()}${!offline&&(!tab||tab==='sessions')?(state.instant?link('room/'+state.instant.id+'/founder','Resume instant session')+' '+btn('finishInstant','End instant session',state.instant.id,'plain'):btn('instant','Start instant session')):''}${offline&&!state.records.length?btn('seed','Load five sample journeys'):''}<div class="officegrid">${nav}<div class="workspace">${html}</div></div>${offline?btn('reset','Reset sample workspace','','plain'):btn('logout','Sign out','','plain')}</section>`
+}
+
+function render(){
+ clearInterval(ticker);panels=kit();closeRoom?.();closeRoom=null
+ const [route,key,path]=location.hash.slice(1).split('/')
+ const s=state.settings,c=s.courses.find(x=>x.id===key)
+ const record=state.instant&&state.instant.id===key?state.instant:state.records.find(x=>x.id===key)
+ if(route==='room'&&((offline&&key==='sample')||['booked','callBooked'].includes(record?.state))){
+ const assigned=record?.instant?[]:(state.materials||[]).filter(m=>record&&m.live&&[record.id,record.course.id,'all'].includes(m.target))
+ closeRoom=openRoom(root,{offline,assets,record,assigned,getPdf:retrieve,founder:offline?path==='founder':state.admin})
+ return
+ }
+ root.innerHTML=original
+ const main=$('main');main.dataset.route=route
+ const pages={framework:'Framework',programmes:'Explore your journey',founder:'Meet the founder',approach:'Approach',contact:'Contact',resume:'My Journey',admin:'Founder workspace'}
+ document.title=(c?.name||pages[route]||'Home')+' | The Human Architecture Framework™'
+ $('.intro p').textContent=s.intro
+ $('.building').src=img(s.hero)
+ $('#founder p').textContent=s.bio
+ $('#framework p').textContent=s.framework
+ const contact=heading('WhatsApp enquiries')+p('Monday to Saturday, 10 am to 7 pm IST. We reply within 24 hours, excluding Sundays.')+(s.phone&&!offline?ext('https://wa.me/'+s.phone,'Open WhatsApp'):p('WhatsApp details are pending.'))+link('resume','Return to a proposal','line')
+ const choices=s.courses.map(x=>`<a class="programme" href="#journey/${x.id}"><small>0${x.pillar}</small>${x.name}<span>↗</span></a>`).join('')
+ $('.programmes .choices').innerHTML=choices
+ const paths=$('#approach .choices').innerHTML
+ $('#approach .choices').insertAdjacentHTML('beforeend',link('programmes','Choose a programme','line'))
+ const about=$('#framework').outerHTML
+ const story='<section class="wrap story">'+[
+ ['foundation','Notice the starting point','Recall one specific moment. What was happening around you?'],
+ ['structure','Find the pattern','Think back to similar moments. What usually happens next?'],
+ ['tower','Look ahead','Choose one response you can try and decide when to review it.']
+ ].map(([k,t,b],i)=>'<article>'+figure(k,t)+label('0'+(i+1))+heading(t)+p(b)+'</article>').join('')+'</section>'
+ const footer=$('footer')
+ footer.id='foot'
+ footer.querySelector('.note').innerHTML=link('contact','Contact the practice','line')
+ footer.querySelector('.end').insertAdjacentHTML('beforebegin',`<div class="links"><a href="#resume">My Journey</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#disclaimer">Disclaimer</a>${s.caseNote?'<a href="#insights">Client insights</a>':''}<a href="#admin">Founder dashboard</a>${offline?'<a href="#room/sample">Video + workbook</a><a href="#admin/sessions">Sample PDFs</a>':''}</div>`)
+ if(route==='framework')main.innerHTML=about+story+sub('In practice','From reflection to action',p('A guided exercise starts with a real situation. Identify what happened, consider the response you chose and explore a small change to try next time.')+link('approach','How sessions work'),choices)
+ else if(route==='programmes')main.innerHTML=sub('Three consulting journeys','Where would you <em>like to begin?</em>',figure('tools','Illustrated toolkit'),choices+'<hr>'+link('resume','Already enquired? Return here','line'))
+ else if(route==='founder')main.innerHTML=sub('Meet the founder','Prof. Dr. <em>Bhumi Sarvaiya</em>',p(escape(s.bio))+p('During a private video session you can work through an illustrated exercise, discuss your responses and save your notes for later.')+link('framework','Explore the framework'),figure('tools','The consulting toolkit'))
+ else if(route==='approach')main.innerHTML=sub('Approach & expertise','Two ways to <em>begin.</em>',p('Choose the programme closest to your current situation. Read the private proposal before deciding whether to enrol directly or speak to the founder first.')+link('programmes','Explore programmes'),'<div class="choices">'+paths+'</div>')
+ else if(route==='contact')main.innerHTML=sub('Contact','Get in touch',contact,heading('Interested in a programme?')+p('Choose a programme and enter your name, email and country to see its proposal.')+choices)
+ else if(route==='journey'&&c&&!offline&&state.staging&&!state.clientEmail)main.innerHTML=sub('Client access','Sign in to continue',p('Register or sign in with your email before opening a proposal.'),link('resume','Client sign in'))
+ else if(route==='journey'&&c)main.innerHTML=sub('Pillar 0'+c.pillar+' · '+c.audience,c.name+' <em>Consulting</em>',figure(c.id,c.name)+heading(c.prompt)+p(escape(c.focus))+c.topics.map(t=>'<div class="history">'+t+'</div>').join(''),heading('View your private proposal')+p('See what is included, review the fee and compare both enrolment options.')+notice()+form('enquire',input('name','Name','text',offline?'Sample Client':'','maxlength="100"')+input('email','Email address','email',offline?'client@example.com':state.clientEmail||'','maxlength="180"'+(state.clientEmail?' readonly':''))+input('country','Country','text',offline?'India':'','maxlength="90"')+consent('I agree to the use of these details for my enquiry.'),'Open proposal',c.id)+link('privacy','Privacy policy','line')+'<hr>'+link('resume','Return to my proposal','line'))
+ else if(record?.guest)main.innerHTML=sub('Private consultation','Your session',p('This invitation opens only the consultation room.'),link('room/'+record.id,'Enter the room'))
+ else if(route==='proposal'&&record)main.innerHTML=journey(record,path)+panels.client(record)
+ else if(['resume','proposal','return'].includes(route)){
+ if(!offline&&!state.admin&&!state.clientEmail&&!state.records.length){
+ const fields=input('email','Client email','email','','autocomplete="email"')+(state.staging?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')
+ main.innerHTML=sub('Client access','Register or sign in',p(state.staging?'Test environment only. Use a fictional email and the shared test code after requesting it.':'Enter your email to receive a verification code.'),form('clientCode',fields,'Request OTP')+'<hr>'+form('clientLogin',fields+input('otp','Verification code','text','','inputmode="numeric" autocomplete="one-time-code"'),'Verify and continue')+link('admin','Founder sign-in','line'))
+ }else main.innerHTML=sub('Personal access','My Journey',notice()+(state.records.length?state.records.map(r=>link('proposal/'+r.id,r.course.name+' · '+escape(r.name)+' · '+titles[r.state],'row')).join('')+(offline?'':btn('logout','Sign out','','plain')):p('No saved proposals yet.')+(state.clientEmail?btn('logout','Sign out','','plain'):'')),offline||state.clientEmail?link('programmes','Choose a programme'):state.delivery?form('recover',input('email','Enquiry email','email'),'Request a fresh link'):p('Email delivery is disabled on this test server. Return using the same browser.'))
+ }
+ else if(route==='admin')main.innerHTML=offline||state.admin?record?manage(record)+panels.office(record):dashboard(key,path):sub('Restricted access','Founder sign-in',p('Use your private founder credentials.'),form('login',(state.adminEmailRequired?input('email','Founder email','email','','autocomplete="username"'):'')+(state.staging?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')+input('password','Password','password','','autocomplete="current-password"')+(state.mfa?input('otp','Email code · leave blank to request one','text','','autocomplete="one-time-code" data-optional'):''),'Sign in'))
+ else if(Object.hasOwn(policy,route)){const [title,a,b]=policy[route];main.innerHTML=sub('The Human Architecture Framework™',title,p(escape(route==='insights'&&s.caseNote?s.caseNote:a))+p(b),link('contact','Contact'))}
+ panels.publicSite(main,route)
+ panels.refresh(root)
+ if($('[name=stage]'))filterRecords()
+ const journal=$('[data-journal]')
+ if(journal)journal.value=sessionStorage.getItem('journal-'+journal.dataset.journal)||''
+ const draft=$('[data-action=intake]')
+ if(draft){
+ const v=JSON.parse(sessionStorage.getItem('intake-'+draft.dataset.id)||'{}')
+ for(const k of ['context','goal','topic'])if(v[k])draft.elements[k].value=v[k]
+ }
+ const tick=()=>{for(const el of root.querySelectorAll('[data-until]')){
+ const mins=Math.ceil((+el.dataset.until-Date.now())/60000)
+ el.textContent=mins<=0?'Scheduled start has passed':mins>=1440?Math.floor(mins/1440)+' days to go':Math.floor(mins/60)+'h '+mins%60+'m to go'
+ }}
+ tick()
+ if(isBooked(record||{})||record?.state==='review')ticker=setInterval(()=>{tick();if(!offline&&record?.state==='review'&&!document.hidden&&!root.querySelector('textarea:focus'))run()},60000)
+ if(route&&route!=='home')main.insertAdjacentHTML('afterbegin','<div class="wrap crumb"><a href="#home">← Home</a> &nbsp; / &nbsp; '+escape(pages[route]||c?.name||policy[route]?.[0]||'My Journey')+'</div>')
+ main.insertAdjacentHTML('afterbegin','<div class="wrap status" role="status">'+escape(flash)+'</div>')
+ flash=''
+ window.scrollTo({top:0,behavior:'instant'})
+}
+async function run(act='view',data={}){
+ if(loading)return
+ loading=true
+ const offlineAdmin=location.hash.startsWith('#admin')
+ try{
+ let id
+ if(offline){
+ roles.admin=offlineAdmin
+ if(act==='material'&&data.pdf.length+JSON.stringify(db).length>4400000)throw Error('The offline demo has limited storage. Use a smaller sample here. Hosted uploads accept up to 8 MB.')
+ if(act==='seed'){
+ const test=structuredClone(db)
+ const now=Date.now()
+ for(const [i,stage] of ['review','agreement','booked','done','proposal'].entries()){
+ const rid=update(test,roles,'enquire',{course:['parent','work','study'][i%3],name:['Riya · Demo','Sam · Demo','Ira · Demo','Noah · Demo','Asha · Demo'][i],country:['India','Canada','India','UK','India'][i],email:'demo'+i+'@example.org',consent:true},now-i*86400000,true)
+ const entry=test.records.find(x=>x.id===rid)
+ if(stage!=='proposal')update(test,roles,'intake',{id:rid,consent:true,topic:entry.course.topics[0],context:'A busy week with competing priorities.',goal:'Agree on one practical change.'},now,true)
+ if(['agreement','booked','done'].includes(stage))update(test,roles,'accept',{id:rid},now,true)
+ if(['booked','done'].includes(stage)){
+ for(const act of ['sign','signed','paid','book'])update(test,roles,act,{id:rid,ref:'DEMO',consent:true,slot:test.slots.find(t=>!test.records.some(x=>x.session===t)),zone},now,true)
+ if(stage==='done'){
+ entry.session=now-86400000;update(test,roles,'complete',{id:rid},now,true)
+ update(test,roles,'summary',{id:rid,consent:true,summary:'We explored a recurring difficulty.',practice:'Pause before responding.',plan:'Try a five-minute check-in.\nWrite down what changed.'},now,true)
+ entry.follow=now-10000
+ }
+ }
+ }
+ db=test
+ }else if(act==='reset'){
+ if(!confirm('Clear all sample records and website edits on this device?'))return
+ db=initial(true);roles.ids=[]
+ }else if(act!=='view'){
+ const next=structuredClone(db)
+ id=update(next,roles,act,data,Date.now(),true);db=next
+ }
+ try{localStorage.setItem(storageKey,JSON.stringify({db,ids:roles.ids}))}catch{flash='Storage unavailable. This demonstration will reset when closed.'}
+ state=view(db,roles)
+ }else{
+ const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:act,data})})
+ const json=await res.json()
+ if(!res.ok)throw Error(json.error||'Please refresh and try again.')
+ if(json.clientChallenge){
+ const verify=$('form[data-action=clientLogin]');verify.elements.email.value=data.email;if(verify.elements.stageKey)verify.elements.stageKey.value=data.stageKey;$('.status').textContent=state.staging?'Test OTP requested. Use 123.':'Check your email for the verification code.';verify.elements.otp.focus();return
+ }
+ if(json.challenge){$('.status').textContent='Check your founder email and enter the six-digit code below.';$('[name=otp]').focus();return}
+ state=json;id=json.id
+ if(json.joinId)history.replaceState(null,'','#room/'+json.joinId)
+ }
+ if(act==='clientLogin')history.replaceState(null,'','#resume')
+ if(act==='finishInstant')history.replaceState(null,'','#admin/sessions')
+ if(act==='erase')history.replaceState(null,'','#admin/clients')
+ if(act==='intake')sessionStorage.removeItem('intake-'+data.id)
+ if(['summary','prepare','feedback','hours','note','material','publish','appearance','followed','worksheet','task','another','rebook','cancel','replaceTime','missed','eraseRequest'].includes(act))flash='Changes saved.'
+ if(act==='settings')flash='Changes saved. Existing proposals keep their original terms.'
+ if(act==='recover')flash='If the enquiry is on file, a fresh access link has been requested.'
+ if(act==='enquire'||act==='return'||act==='intake'||act==='release')history.replaceState(null,'','#proposal/'+id)
+ if(['logout','reset'].includes(act))for(const k of Object.keys(sessionStorage))if(/^(intake-|journal-|tha:workbook:)/.test(k))sessionStorage.removeItem(k)
+ if(act==='logout')history.replaceState(null,'','#home')
+ render()
+ }catch(err){
+ if(act==='claimRoom'){history.replaceState(null,'','#resume');flash=err.message;loading=false;return run()}
+ if(act==='return'){history.replaceState(null,'','#resume');flash='Link unavailable. Request a fresh link.';loading=false;return run()}
+ const target=$('.status')||$('main')
+ const line=document.createElement('p');line.className='warn';line.setAttribute('role','alert');line.textContent=err.message
+ if(target.classList.contains('status'))target.replaceChildren(line);else target.prepend(line)
+ line.scrollIntoView({block:'center'})
+ }finally{loading=false}
+}
+async function retrieve(key){
+ const result=offline?db.materials.find(m=>m.key===key):await (await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'download',data:{key}})})).json()
+ if(!result?.pdf)throw Error('Worksheet unavailable.')
+ return Uint8Array.from(atob(result.pdf),c=>c.charCodeAt(0))
+}
+async function click(e){
+ const t=e.target.closest('button')
+ if(t?.dataset.action==='finishInstant'&&!confirm('End this instant session for both participants and invalidate the link?'))return
+ if(t?.dataset.invite){
+ t.disabled=true
+ const box=$('.invitation');box.textContent='Creating link…'
+ try{
+ const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'roomLink',data:{id:t.dataset.invite}})})
+ const data=await res.json()
+ if(!res.ok)throw Error(data.error||'Refresh your sign-in.')
+ box.innerHTML='<label>Room only · expires '+displayDate(data.expires)+'<input readonly value="'+escape(data.url)+'"></label><button type="button" class="action" data-copy-room>Copy invitation</button>'
+ }catch(err){box.textContent=err.message}
+ t.disabled=false;return
+ }
+ if(t?.hasAttribute('data-copy-room')){
+ const field=$('.invitation input');field.select()
+ try{await navigator.clipboard.writeText(field.value);t.textContent='Copied'}catch{t.textContent='Use Ctrl+C to copy'}
+ return
+ }
+ if(t?.hasAttribute('data-print'))return window.print()
+ if(t?.dataset.task)return run('task',{id:t.dataset.id,index:t.dataset.task,at:t.dataset.at})
+ if(t?.dataset.finished)return run('worksheet',{id:t.dataset.id,key:t.dataset.finished})
+ if(t?.hasAttribute('data-journal-save'))return saveBlob($('[data-journal]').value,'text/plain','My-reflection.txt')
+ if(t?.dataset.material){
+ try{
+ saveBlob(await retrieve(t.dataset.material),'application/pdf','Worksheet.pdf')
+ }catch{alert('Unable to open worksheet. Refresh your access.')}
+ return
+ }
+ const el=e.target.closest('button[data-action]')
+ const m=$('.menu')
+ if(m&&(!m.contains(e.target)||e.target.closest('a')))m.open=false
+ if(e.target.closest('a')?.getAttribute('href')===location.hash){window.scrollTo(0,0)};if(!el)return
+ const {action,id}=el.dataset
+ if(action==='calendar'){
+ const r=state.records.find(x=>x.id===id)
+ const t=r.session||r.call
+ const fmt=n=>new Date(n).toISOString().replace(/[-:]/g,'').replace('.000','')
+ const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//THA//EN','BEGIN:VEVENT','UID:'+r.id+'-'+t+'@tha','DTSTAMP:'+fmt(Date.now()),'DTSTART:'+fmt(t),'DTEND:'+fmt(t+((r.session?r.minutes:r.callMinutes)||60)*60000),'SUMMARY:'+(offline?'DEMO - ':'')+(r.session?r.course.name:'Private Clarity Call'),...((r.session?r.sessionUrl:r.callUrl)?['URL:'+new URL(r.session?r.sessionUrl:r.callUrl).href]:[]),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download='THA-appointment.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return
+ }
+ run(action,{id,slot:id})
+}
+async function submit(e){
+ e.preventDefault();const f=e.target
+ try{await run(f.dataset.action,await prepareData({...Object.fromEntries(new FormData(f)),id:f.dataset.id,course:f.dataset.id,...(f.dataset.action==='slot'?{slot:new Date(f.elements.slot.value).getTime()}:{})},f.dataset.action))}catch(err){alert(err.message)}
+}
+function filterRecords(){
+ const stage=$('[name=stage]').value,query=$('[name=search]').value.toLowerCase()
+ root.querySelectorAll('#records .row').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(query)||!(stage==='any'||row.dataset.stage===stage||stage==='agreements'&&['agreement','counter'].includes(row.dataset.stage)))
+}
+function onInput(e){
+ if(['stage','search'].includes(e.target.name))filterRecords()
+ if(e.target.closest('.period'))panels.refresh(root)
+ if(e.target.dataset.journal)sessionStorage.setItem('journal-'+e.target.dataset.journal,e.target.value)
+ const f=e.target.form
+ if(f?.dataset.action==='intake')sessionStorage.setItem('intake-'+f.dataset.id,JSON.stringify(Object.fromEntries(new FormData(f))))
+ if(e.target.name==='zone'){zone=e.target.value;const opts=e.target.form.elements.slot.options;for(const o of opts)o.textContent=displayDate(+o.value,zone)}
+}
+function key(e){if(e.key==='Escape'&&$('.menu')?.open){$('.menu').open=false;$('.menu summary').focus()}}
+function navigate(){
+ const claim=location.hash.match(/^#join\/([a-f0-9]{64})$/)?.[1]
+ if(claim&&!offline){history.replaceState(null,'','#resume');return run('claimRoom',{token:claim})}
+ const token=location.hash.match(/^#return\/([a-f0-9]{64})$/)?.[1]
+ if(token){history.replaceState(null,'','#resume');run('return',{token})}
+ else run()
+}
+window.addEventListener('hashchange',navigate)
+root.addEventListener('click',click)
+root.addEventListener('submit',submit)
+root.addEventListener('input',onInput)
+window.addEventListener('keydown',key)
+navigate()
+return ()=>{clearInterval(ticker);closeRoom?.();window.removeEventListener('hashchange',navigate);window.removeEventListener('keydown',key);root.removeEventListener('click',click);root.removeEventListener('submit',submit);root.removeEventListener('input',onInput)}
+}
