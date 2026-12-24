@@ -28,7 +28,7 @@ core=core.slice(0,from)+core.slice(to)
 core=must(core,"const [salt,key]=(env.THA_ADMIN_HASH||'').split('.')\n check(key?.length===128&&typeof d.password==='string'&&d.password.length<200&&timingSafeEqual(scryptSync(d.password,salt,64),Buffer.from(key,'hex')),'Sign-in failed.')","check(verifyAdmin(d.password),'Sign-in failed.')")
 core=must(core,'export async function handle','async function handle');core=must(core,'export function serial','function serial')
 core=core.replaceAll('turnConfig()','turnConfig(env)').replaceAll("from './","from '../../lib/").replace("from '../../lib/conference.mjs'","from './conference.mjs'")
-core+='\nreturn {serial}\n}\n'
+core+='\nreturn {serial,handle}\n}\n'
 write('cloudflare/generated/core.mjs',core)
 let conference=src('lib/conference.mjs')
 conference=must(conference,'const cleaner=setInterval(()=>expire(Date.now()),5000)\ncleaner.unref?.()','// Expiration is checked on each room authorization; no global timer in Workers.')
