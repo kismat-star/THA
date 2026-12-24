@@ -3,7 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
-const ctx={storage:{sql:{exec(q,...args){args=args.map(a=>a instanceof ArrayBuffer?new Uint8Array(a):a);const s=db.prepare(q);return {toArray:()=>s.all(...args),...(!/^SELECT/i.test(q)?{result:s.run(...args)}:{})}}},transactionSync(fn){db.exec('BEGIN');try{fn();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}}}
+const ctx={blockConcurrencyWhile:fn=>fn(),storage:{sql:{exec(q,...args){args=args.map(a=>a instanceof ArrayBuffer?new Uint8Array(a):a);const s=db.prepare(q);return {toArray:()=>s.all(...args),...(!/^SELECT/i.test(q)?{result:s.run(...args)}:{})}}},transactionSync(fn){db.exec('BEGIN');try{fn();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}}}
 const env={THA_STAGE_KEY:randomBytes(32).toString('hex'),THA_STAGE_SEED:randomBytes(32).toString('hex')}
 const origin='https://tha.test';let studio=new ThaStudio(ctx,env)
 function visitor(){let cookie='';return async(action,data={},status=200)=>{const r=await studio.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({action,data})}));const j=await r.json();assert.equal(r.status,status,JSON.stringify(j).slice(0,200));if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return j}}
