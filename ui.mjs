@@ -87,7 +87,8 @@ function manage(r){
  if(!r.course.price)acts+=form('setFee',input('fee','Programme USD','number','','min="125"'),'Set fee for enquiry',r.id)
  if(!offline&&['booked','callBooked'].includes(k)&&state.providers?.zoom&&!(k==='booked'?r.sessionUrl:r.callUrl))acts+=form('createMeeting',consent('I checked Zoom and found no existing meeting for this booking.'),'Create Zoom meeting',r.id)
  if(['booked','callBooked'].includes(k))acts=link('room/'+r.id+'/founder','Video + workbook')+acts
- return sub('Founder workspace',escape(r.name),link('admin','All enquiries','line')+heading(r.course.name)+p(escape(r.email)+' · '+escape(r.country))+p(titles[k])+(r.intake?heading(escape(r.intake.topic))+p(escape(r.intake.context))+p('Goal · '+escape(r.intake.goal))+p('Received '+displayDate(r.intake.at)):'')+(r.callPaid?p('Call received · US$125'):'')+(r.agreed?p('Agreed · '+escape(r.agreementRef)+' · Credit '+usd(r.credit)):'')+(r.paid?p('Programme paid · '+usd(r.amount)):'')+r.events.map(e=>'<div class="history">'+displayDate(e.at)+' · '+titles[e.state]+'</div>').join(''),heading('Next action')+(acts||p('No action required from the founder.'))+(offline?'<hr>'+link('proposal/'+r.id,'Return to client view'):''))
+ if(compact())acts=sessionCard(r,true)
+ return sub('Founder workspace',escape(r.name),link('admin','All enquiries','line')+heading(r.course.name)+p(escape(r.email)+' · '+escape(r.country))+p(compact()?statusFor(r):titles[k])+(r.intake?heading(escape(r.intake.topic))+p(escape(r.intake.context))+p('Goal · '+escape(r.intake.goal))+p('Received '+displayDate(r.intake.at)):'')+(r.callPaid?p('Call received · US$125'):'')+(r.agreed?p('Agreed · '+escape(r.agreementRef)+' · Credit '+usd(r.credit)):'')+(r.paid?p('Programme paid · '+usd(r.amount)):'')+r.events.map(e=>'<div class="history">'+displayDate(e.at)+' · '+titles[e.state]+'</div>').join(''),heading('Next action')+(acts||p('No action required from the founder.'))+(offline?'<hr>'+link('proposal/'+r.id,'Return to client view'):''))
 }
 function resources(course){
  const download=(key,title)=>'<p><a class="line" download="'+key+'.pdf" href="'+(assets[key]||'/'+key+'.pdf')+'">'+title+' ↓</a></p>'
@@ -99,6 +100,10 @@ function dashboard(tab,filter){
  let html=''
  if(panels.extraTab(tab))html=panels.extraTab(tab)
  else if(tab==='edit')html=panels.profile()+form('settings',area('intro','Homepage introduction',s.intro,1600)+select('hero','Hero artwork',['building','tools','parent','work','study','foundation','structure','tower'].map(k=>[k,k]),s.hero)+area('bio','Founder biography',s.bio,1600)+area('framework','About the framework',s.framework,1600)+input('phone','WhatsApp number with country code','tel',s.phone,'data-optional')+area('caseNote','Approved case insight (leave blank to hide)',s.caseNote,1600,true)+s.courses.map(c=>heading(c.name)+input(c.id+'Price','USD · future proposals','number',c.price,'min="0" max="1000000"')+area(c.id+'Focus','Public introduction',c.focus,1000)+area(c.id+'Structure','Private proposal and inclusions',c.structure,1600)).join(''),'Save website changes')
+ else if(tab==='sessions'&&compact()){
+ const active=state.records.filter(r=>isBooked(r)||canSchedule(r)).sort((a,b)=>(when(a)||Infinity)-(when(b)||Infinity))
+ html=heading('Sessions & requests')+(active.length?active.map(r=>sessionCard(r,true)).join(''):p('No active sessions or requests.'))+'<hr>'+link('admin/calendar','Manage availability','line')+resources()
+ }
  else if(tab==='sessions'){
  const status=ok=>offline?'Offline simulation':ok?'Configuration present · connection unverified':'Setup required'
  html=(offline?link('room/sample','Try video + workbook'):'')+heading('Zoom')+p(status(state.providers?.zoom))+p('Open a booking to review its invitation. Check Zoom for an existing meeting before creating another.')+heading('Zoho Sign')+s.courses.map(c=>p(c.name+' · '+status(state.providers?.sign[c.id]))).join('')+heading('Agreements and bookings')
@@ -109,7 +114,7 @@ function dashboard(tab,filter){
  else if(tab==='mail')html=heading('Delivery activity')+(offline?p('Email is disabled in this demonstration.'):btn('retry','Process reminders and retry mail'))+state.messages.map(m=>p(escape(m.to)+' · '+escape(m.subject)+' · '+m.status)).join('')
  else{
  const pay=tab==='payments'
- html=(pay&&!offline&&!state.testCheckoutReady?p('Test checkout is off. Set RZ_KEY and RZ_SECRET in the server environment using Razorpay test credentials, then restart the server.'):'' )+(!tab?panels.overview():'')+heading(pay?'Payments & credits':'Programme enquiries')+select('stage','Stage',[['any','All stages'],['agreements','All agreements'],...Object.entries(titles)],filter||'any')+input('search','Filter by client ID, name, email or programme','search','','data-optional')+'<div id="records">'+state.records.map(r=>`<a class="row" data-stage="${r.state}" href="#admin/${r.id}"><span><small>${clientCode(r)}</small><br><b>${escape(r.name)}</b><br>${escape(r.email)}</span><span>${r.course.name}<br>${pay?'Call '+usd(r.callPaid?125:0)+' · Credit '+usd(r.credit||0)+' · Programme '+usd(r.paid?r.amount:0):titles[r.state]}</span>↗</a>`).join('')+'</div>'+(!state.records.length?p('No enquiries yet. Select a programme to try the client journey.')+link('programmes','Explore programmes','line'):'')
+ html=(pay&&!offline&&!state.testCheckoutReady?p('Test checkout is off. Set RZ_KEY and RZ_SECRET in the server environment using Razorpay test credentials, then restart the server.'):'' )+(!tab?panels.overview():'')+heading(pay?'Payments & credits':'Programme enquiries')+select('stage','Stage',[['any','All stages'],['agreements','All agreements'],...Object.entries(titles)],filter||'any')+input('search','Filter by client ID, name, email or programme','search','','data-optional')+'<div id="records">'+state.records.map(r=>compact()&&!pay?'<div class="row" data-stage="'+r.state+'"><a href="#admin/'+r.id+'"><small>'+clientCode(r)+'</small><br><b>'+escape(r.name)+'</b><br>'+escape(r.email)+'</a><span>'+escape(r.course.name)+'<br>'+statusFor(r)+'</span>'+quickSession(r)+'</div>':`<a class="row" data-stage="${r.state}" href="#admin/${r.id}"><span><small>${clientCode(r)}</small><br><b>${escape(r.name)}</b><br>${escape(r.email)}</span><span>${r.course.name}<br>${pay?'Call '+usd(r.callPaid?125:0)+' · Credit '+usd(r.credit||0)+' · Programme '+usd(r.paid?r.amount:0):titles[r.state]}</span>↗</a>`).join('')+'</div>'+(!state.records.length?p('No enquiries yet. Select a programme to try the client journey.')+link('programmes','Explore programmes','line'):'')
  }
  return `<section class="wrap panel desk">${label('Founder workspace')}<h1>Practice overview</h1>${notice()}${!offline&&(!tab||tab==='sessions')?(state.instant?link('room/'+state.instant.id+'/founder','Resume instant session')+' '+btn('finishInstant','End instant session',state.instant.id,'plain'):btn('instant','Start instant session')):''}${offline&&!state.records.length?btn('seed','Load five sample journeys'):''}<div class="officegrid">${nav}<div class="workspace">${html}</div></div>${offline?btn('reset','Reset sample workspace','','plain'):btn('logout','Sign out','','plain')}</section>`
 }
@@ -124,6 +129,11 @@ function dashboard(tab,filter){
  const canSchedule=r=>['proposal','review','agreement','counter','due','schedule','called'].includes(r.state)&&!r.paymentLink
  const statusFor=r=>isBooked(r)?'Booked':r.state==='done'?'Completed':r.state==='called'?'Completed call':r.state==='cancelled'?'Cancelled':r.state==='missed'?'Missed':canSchedule(r)?'Awaiting booking':'Needs assistance'
  const scheduling=r=>state.slots.length?form('simpleBook',zoneField()+select('slot','Choose an available time',slotOptions()),'Confirm booking',r.id):p('Waiting for available times.')
+ function quickSession(r){
+  if(canSchedule(r))return '<form data-action="simpleBook" data-id="'+r.id+'" style="margin:0">'+zoneField()+'<input type="hidden" name="slot" value="now"><button type="submit" class="plain">Start now</button></form>'
+  if(isBooked(r)&&(offline||Date.now()>=when(r)-900000&&Date.now()<when(r)+7200000))return link('room/'+r.id+'/founder','Join video + PDF','line')
+  return link('admin/'+r.id,'View','line')
+ }
  function sessionCard(r,admin=false){
   const at=when(r),booked=isBooked(r),ready=booked&&(offline||Date.now()>=at-900000&&Date.now()<at+7200000)
   const title=escape(r.course.name||'Private session')
@@ -145,13 +155,6 @@ function dashboard(tab,filter){
   const eligible=state.settings.courses.filter(c=>!records.some(r=>r.simple&&r.course.id===c.id&&['proposal','booked'].includes(r.state)))
   const fields=eligible.length?form('simpleBook',input('name','Your name','text',records[0]?.name||'','maxlength="100"')+select('course','Programme',eligible.map(c=>[c.id,c.name]),eligible.some(c=>c.id===course)?course:eligible[0].id)+zoneField()+select('slot','Appointment',available.length?[...available,['request','Request another time']]:[['request','Request a time']])+consent('I agree to the use of my details for this session.')+link('privacy','Privacy policy','line'),available.length?'Book session':'Request session'):p('Your active programmes are listed here.')
   return top('My Journey',offline?'Sample consultations':escape(state.clientEmail||'Client')+' &middot; Private test environment','<div class="simple-grid">'+card('Book a session',fields)+card('My sessions',(records.length?records.map(r=>sessionCard(r)).join(''):p('Your bookings will appear here.'))+(!offline?btn('view','Refresh sessions','','plain'):''))+'</div>',true)
- }
- function founderHome(){
-  const active=state.records.filter(r=>isBooked(r)||canSchedule(r)).sort((a,b)=>(when(a)||Infinity)-(when(b)||Infinity))
-  const history=state.records.filter(r=>!active.includes(r))
-  const instant=offline?link('room/sample/founder','Open sample room'):state.instant?link('room/'+state.instant.id+'/founder','Return to live session')+btn('finishInstant','End instant session',state.instant.id,'plain'):btn('instant','Start instant session')
-  const availability=form('slot',input('slot','New date and time ('+zone+')','datetime-local'),'Add available time')+(state.slots.length?'<details><summary>'+state.slots.length+' available times</summary>'+state.slots.map(t=>'<div class="simple-time">'+escape(displayDate(t,zone))+btn('remove','Remove',t,'plain')+'</div>').join('')+'</details>':'')
-  return top('Founder dashboard','Private test environment','<div class="simple-grid founder-grid">'+card('Live consultation',instant+p('Video and interactive PDF in one room.'))+card('Availability',availability)+'</div>'+card('Sessions &amp; requests',active.length?active.map(r=>sessionCard(r,true)).join(''):p('No sessions or requests yet.'))+(history.length?'<details class="simple-card"><summary>Past sessions ('+history.length+')</summary>'+history.map(r=>sessionCard(r,true)).join('')+'</details>':''),true)
  }
  function clientSignIn(){
   const fields=input('email','Client email','email','','autocomplete="email"')+(state.staging?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')
@@ -201,7 +204,6 @@ function render(){
  footer.querySelector('.note').innerHTML=link('contact','Contact the practice','line')
  footer.querySelector('.end').insertAdjacentHTML('beforebegin',`<div class="links"><a href="#resume">My Journey</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#disclaimer">Disclaimer</a>${s.caseNote?'<a href="#insights">Client insights</a>':''}<a href="#admin">Founder dashboard</a>${offline?'<a href="#room/sample">Video + workbook</a><a href="#admin/sessions">Sample PDFs</a>':''}</div>`)
  if(compact()&&['journey','programmes','finder','resume','proposal','return'].includes(route))main.innerHTML=compactJourney(c?.id)
- else if(compact()&&route==='admin')main.innerHTML=offline||state.admin?founderHome():top('Founder sign in','Use your founder credentials.','<div class="simple-login">'+card('Founder account',form('login',(state.adminEmailRequired?input('email','Founder email','email','','autocomplete="username"'):'')+input('stageKey','Private staging access code','password','','autocomplete="off"')+input('password','Password','password','','autocomplete="current-password"')+(state.mfa?input('otp','Email code','text','','data-optional'):'') ,'Sign in')+link('resume','Client sign-in','line'))+'</div>',false)
  else if(route==='framework')main.innerHTML=about+story+sub('In practice','From reflection to action',p('A guided exercise starts with a real situation. Identify what happened, consider the response you chose and explore a small change to try next time.')+link('approach','How sessions work'),choices)
  else if(route==='programmes')main.innerHTML=sub('Three consulting journeys','Where would you <em>like to begin?</em>',figure('tools','Illustrated toolkit'),choices+'<hr>'+link('resume','Already enquired? Return here','line'))
  else if(route==='founder')main.innerHTML=sub('Meet the founder','Prof. Dr. <em>Bhumi Sarvaiya</em>',p(escape(s.bio))+p('During a private video session you can work through an illustrated exercise, discuss your responses and save your notes for later.')+link('framework','Explore the framework'),figure('tools','The consulting toolkit'))
@@ -292,8 +294,9 @@ async function run(act='view',data={}){
  if(json.joinId)history.replaceState(null,'','#room/'+json.joinId)
  }
  if(act==='clientLogin'||act==='simpleBook'&&!state.admin)history.replaceState(null,'','#resume')
+ if(act==='simpleBook'&&state.admin&&data.slot==='now')history.replaceState(null,'','#room/'+id+'/founder')
  if(act==='simpleBook')flash=state.records.find(r=>r.id===id)?.state==='booked'?'Session booked.':'Session request saved.'
- if(act==='finishInstant')history.replaceState(null,'','#admin')
+ if(act==='finishInstant')history.replaceState(null,'','#admin/sessions')
  if(act==='erase')history.replaceState(null,'','#admin/clients')
  if(act==='intake')sessionStorage.removeItem('intake-'+data.id)
  if(['summary','prepare','feedback','hours','note','material','publish','appearance','followed','worksheet','task','another','rebook','cancel','replaceTime','missed','eraseRequest'].includes(act))flash='Changes saved.'
