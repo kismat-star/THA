@@ -2,7 +2,7 @@ import {connectPractice} from './conference.mjs'
 export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}){
  const id=record?.id||'sample', zoom=record?.sessionUrl||record?.callUrl
  const role=founder?'founder':'client',other=founder?'Client':'Founder'
- const back=record?.guest?'home':record?.instant?'admin/sessions':id==='sample'?'home':(founder?'admin/':'proposal/')+id
+ const back=record?.guest?'resume':record?.instant?'admin/sessions':id==='sample'?'home':(founder?'admin/'+id:'portal/sessions')
  const titles=['THA-Workbook','Responsive-Parenting-Client','Professional-Vitality-Client','Scholar-Mindset-Client']
  const names=['Session workbook','Responsive Parenting','Professional Vitality','Scholar Mindset']
  for(const m of assigned){titles.push(m.key);names.push(m.name.replace(/[<>&]/g,'')+' · v'+m.rev)}
@@ -27,7 +27,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  <div class="steps"><button id="prev" aria-label="Previous page">‹</button><span id="count"></span><button id="next" aria-label="Next page">›</button></div>
  <button id="savepdf">${founder?'Save blank PDF':'Save my PDF'}</button></div>
  <div class="docinfo"><div id="docnote" role="status"></div><button id="magnify">Zoom in</button></div>
- <div class="markupbar"><select aria-label="Drawing tool" id="ink"><option value="type">Type answers</option><option value="pointer">Shared pointer</option><option value="pen">Shared pen</option><option value="highlight">Highlighter</option><option value="erase">Eraser</option></select><button id="wipe">Clear ink</button><small>Shared marks are temporary</small>${founder?'':'<label><input type="checkbox" id="autosave"> Keep answers in this tab</label>'}</div>
+ <div class="markupbar"><select aria-label="Drawing tool" id="ink"><option value="type">Type answers</option><option value="pointer">Shared pointer</option><option value="pen">Shared pen</option><option value="highlight">Highlighter</option><option value="erase">Eraser</option></select><button id="wipe">Clear ink</button><small>Shared marks are temporary</small>${founder?'':'<label><input type="checkbox" id="autosave" checked> Auto-save in this tab</label>'}</div>
  <div class="scrollpdf"><div class="sheet"><canvas></canvas><div class="fields"></div><canvas id="markup" width="1000" height="1414"></canvas><i id="point" hidden></i></div></div></div>
  </div></div>`
  if(zoom)q('#zoomlink').href=zoom
@@ -192,6 +192,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=titles[i]+(founder?'-blank':'-session')+'.pdf';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ if(!founder&&!offline&&!record?.guest)fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'recordPdf',data:{id,key:titles[i]}})}).catch(()=>{})
  changed.delete(i);note.textContent='Download requested · Check your saved copy.'
  }catch(e){note.textContent='Save failed. Keep this page open and try again.';console.error(e)}
  }
