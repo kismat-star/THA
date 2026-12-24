@@ -1,0 +1,1 @@
+{"name":"tha-cloudflare-staging","private":true,"type":"module","devDependencies":{"wrangler":"^4.0.0"},"scripts":{"build":"cd .. && node cloudflare/build.mjs","deploy":"wrangler deploy --config ../wrangler.jsonc"}}
