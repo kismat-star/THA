@@ -1,0 +1,10 @@
+FROM node:24-bookworm-slim
+WORKDIR /srv/tha
+COPY package.json ./
+RUN npm install --no-audit && npm audit --audit-level=critical
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1 THA_INDEX=disabled PORT=3000 THA_BIND_HOST=0.0.0.0
+RUN npm run build && mkdir -p /srv/tha/.private-staging && chown -R node:node /srv/tha/.private-staging /srv/tha/.next-release
+USER node
+EXPOSE 3000
+CMD ["node","start-staging.mjs"]
