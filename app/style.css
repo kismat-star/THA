@@ -877,3 +877,10 @@ pre{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}
  .public-site .journey-facts-grid summary{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.public-site *, .public-site *:before,.public-site *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Keep the template shell out of the first paint until the actual page has rendered. */
+[data-booting]{display:none!important}
+#tha-boot{display:grid;min-height:100svh;place-content:center;text-align:center;padding:24px;background:#fff;color:#0d2342;font:500 14px/1.6 system-ui,sans-serif}
+#tha-boot p{margin:0;border-bottom:1px solid #b99850;padding:0 0 12px}
+#tha-boot noscript{display:block;margin-top:10px}
+:not([data-booting]) + #tha-boot{display:none!important}

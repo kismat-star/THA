@@ -501,9 +501,11 @@ async function run(act='view',data={}){
  if(['logout','reset'].includes(act))for(const k of Object.keys(sessionStorage))if(/^(intake-|journal-|tha:workbook:)/.test(k))sessionStorage.removeItem(k)
  if(act==='logout')history.replaceState(null,'','#resume')
  render()
+ root.removeAttribute('data-booting')
  }catch(err){
  if(act==='claimRoom'){history.replaceState(null,'','#resume');flash=err.message;loading=false;return run()}
  if(act==='return'){history.replaceState(null,'','#resume');flash='Link unavailable. Request a fresh link.';loading=false;return run()}
+ if(root.hasAttribute('data-booting')){const boot=root.nextElementSibling;if(boot?.id==='tha-boot'){boot.setAttribute('role','alert');boot.querySelector('p').textContent='Unable to load the website. Please refresh and try again.'}return}
  const target=$('.status')||$('main')
  const line=document.createElement('p');line.className='warn';line.setAttribute('role','alert');line.textContent=err.message
  if(target.classList.contains('status'))target.replaceChildren(line);else target.prepend(line)
