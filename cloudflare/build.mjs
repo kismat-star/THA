@@ -3,6 +3,7 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync,cpSync} from 'node:fs'
 import {shell} from '../shell.mjs'
 import {programmes} from '../lib/flow.mjs'
+import {website,publicProgrammes} from '../lib/client-content.mjs'
 import './make-workbook.mjs'
 const src=p=>read(p,'utf8').replaceAll('\r\n','\n')
 const must=(s,a,b)=>{if(!s.includes(a))throw Error('Cloudflare adapter source changed: '+a.slice(0,70));return s.replace(a,b)}
@@ -13,9 +14,24 @@ mkdirSync('cloudflare/site/lib',{recursive:true})
 for(const p of ['flow.mjs','practice.mjs','journey.mjs','client-content.mjs'])cpSync('lib/'+p,'cloudflare/site/lib/'+p)
 cpSync('app/style.css','cloudflare/site/style.css')
 write('cloudflare/site/start.mjs',`import {mount} from './ui.mjs';const routes={admin:'admin',portal:'resume',about:'founder',programmes:'programmes',framework:'framework','how-it-works':'approach',contact:'contact',...${JSON.stringify(Object.fromEntries(programmes.map(c=>[c.name.toLowerCase().replaceAll(' ','-'),'journey/'+c.id])))}};const path=location.pathname.split('/').filter(Boolean)[0];if(!location.hash&&routes[path])history.replaceState(null,'','#'+routes[path]);mount(document.querySelector('#site'));`)
-const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Human Architecture Framework | Prof. Dr. Bhumi Sarvaiya</title><link rel="stylesheet" href="/style.css"></head><body><div id="site">'+shell+'</div><script type="module" src="/start.mjs"></script></body></html>'
-write('cloudflare/site/index.html',html)
-for(const p of ['admin','portal','about','programmes','framework','how-it-works','contact',...programmes.map(c=>c.name.toLowerCase().replaceAll(' ','-'))]){mkdirSync('cloudflare/site/'+p,{recursive:true});write('cloudflare/site/'+p+'/index.html',html)}
+const metadata={
+ '':['Home',website.home[5]],
+ about:['Meet the founder',website.founder[6]],
+ programmes:['Consulting programmes',website.programmes[3]],
+ framework:['About HAF',website.framework[4]],
+ 'how-it-works':['Approach',website.approach[4]],
+ contact:['Contact the practice','International online consulting. Monday–Saturday, 10 AM–7 PM IST.'],
+ admin:['Founder workspace','Private founder workspace'],
+ portal:['Client portal','Client journey and session booking'],
+ ...Object.fromEntries(programmes.map(c=>[c.name.toLowerCase().replaceAll(' ','-'),[c.name,publicProgrammes[c.id][3]]]))
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+for(const [path,[title,description]] of Object.entries(metadata)){
+ const full=title+' | The Human Architecture Framework™'
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(full)+'</title><meta name="description" content="'+esc(description)+'"><link rel="icon" type="image/svg+xml" href="/brand.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="site">'+shell+'</div><script type="module" src="/start.mjs"></script></body></html>'
+ const dir='cloudflare/site/'+path
+ mkdirSync(dir,{recursive:true});write(dir+'/index.html',html)
+}
 write('cloudflare/site/robots.txt','User-agent: *\nDisallow: /\n')
 write('cloudflare/site/_headers',`/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Frame-Options: DENY\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\n`)
 // Stage-only adapter: cut only platform-specific storage and provider dependencies;
