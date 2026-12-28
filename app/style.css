@@ -651,3 +651,42 @@ pre{white-space:pre-wrap;font-size:13px;overflow-wrap:anywhere}
 .journey-login-links .line{font-size:13px}
 @media(max-width:900px){.public-site .architecture-actions{display:flex;padding:0;margin-left:auto}.public-site .architecture-actions .journey-trigger{min-height:42px;font-size:13px;padding:10px 13px;gap:9px}.public-site .journey-dropdown{right:-50px}}
 @media(max-width:410px){.public-site .architecture-nav>.logo{width:132px;flex-shrink:1}.public-site .architecture-actions .journey-trigger{font-size:12px;min-height:38px;padding:9px 8px;gap:6px}.public-site .journey-dropdown{right:-44px;width:min(310px,calc(100vw - 24px))}}
+
+/* Brand colour alignment: deep navy and a restrained, flat brushed-gold accent. */
+.public-site{--ink:#10294b;--brand-navy:#10294b;--brand-navy-soft:#405b75;--brand-gold:#c9a347;--brand-gold-text:#856421;--brand-gold-wash:#fcf9f1;--brass:var(--brand-gold-text);--gold:var(--brand-gold)}
+.public-site .new-hero h1 em,.public-site .section-heading h1 em,.public-site .section-heading h2 em,.public-site .founder-feature h1 em,.public-site .founder-home h2 em,.public-site .founder-story h2 em,.public-site .framework-intro h1 em,.public-site .programme-detail-copy h1 em{color:var(--brand-navy-soft)}
+.public-site .hero-kicker,.public-site .label,.public-site #framework.public-section .label,.public-site .hero-byline>span,.public-site .framework-intro .label{color:var(--brand-gold-text)}
+.public-site .hero-kicker>span,.public-site .label:before{background:var(--brand-gold)}
+.public-site .hero-photo-note{border-left-color:var(--brand-gold)}
+.public-site .hero-byline{border-top-color:#e6dfcc}
+.public-site .hero-buttons>.line span,.public-site .line span{color:var(--brand-gold-text)}
+.public-site .action:not(.plain){background:var(--brand-navy);border-color:var(--brand-navy);color:white}
+.public-site .action:not(.plain):hover{background:#203d60;border-color:#203d60}
+.public-site .hero-buttons>.action{border-left:3px solid var(--brand-gold)}
+.public-site .architecture-links>a{color:#243a53}
+.public-site .architecture-links>a:hover,.public-site .architecture-links>a[aria-current=page]{background:var(--brand-gold-wash);color:var(--brand-navy)}
+.public-site .architecture-links>a:hover:before,.public-site .architecture-links>a[aria-current=page]:before{background:var(--brand-gold)}
+.public-site .journey-trigger{background:var(--brand-navy);border-color:var(--brand-navy);border-left-color:var(--brand-gold)}
+.public-site .journey-trigger:hover,.public-site .journey-access[open]>.journey-trigger{background:#1a385a}
+.public-site .journey-chevron{color:#ebcb78}
+.public-site .journey-dropdown a{color:var(--brand-navy)}
+.public-site .journey-dropdown a:hover,.public-site .journey-dropdown a:focus-visible{background:var(--brand-gold-wash)}
+.public-site .journey-dropdown .journey-option-icon{color:var(--brand-gold-text);background:var(--brand-gold-wash);border-color:#e6d9b7}
+.public-site .journey-dropdown .journey-arrow{color:var(--brand-gold-text)}
+.public-site .architecture-nav>.menu i{color:var(--brand-navy)}
+.public-site .architecture-nav>.menu[open] summary,.public-site .architecture-nav>.menu nav a[aria-current=page]{background:var(--brand-gold-wash);color:var(--brand-navy)}
+.public-site .framework-intro{background:#f9f8f4;border-left-color:var(--brand-gold)}
+.public-site .framework-jump{color:var(--brand-navy);border-bottom-color:#ceb878}
+.public-site .available-key{background:var(--brand-navy-soft)}
+.public-site .founder-portrait:before{border-color:var(--brand-gold)}
+.public-site .founder-home-copy p.founder-role,.public-site .founder-feature-copy p.founder-role{color:var(--brand-gold-text)}
+.public-site .founder-feature-copy p.founder-profession,.public-site .credentials-grid article{border-color:var(--brand-gold)}
+.public-site .pillar-detail-grid summary span,.public-site .pillar-detail-grid summary:after,.public-site .programmes-language strong{color:var(--brand-gold-text)}
+.public-site .public-journey,.public-site .founder-quote{background:var(--brand-navy);border-top-color:#bfa054}
+.public-site .public-journey .label,.public-site .public-journey .label:before,.public-site .public-journey .phase-index,.public-site .phase-explanations summary b,.public-site .phase-explanations summary:after,.public-site .founder-quote p{color:#e6ca83}
+.public-site .public-journey h2 em{color:#d2dce7}
+.public-site .public-journey .phase-public:before{background:var(--brand-navy);border-color:var(--brand-gold)}
+.public-site .public-journey .action:not(.plain),.public-site .founder-quote .action:not(.plain){background:white;color:var(--brand-navy);border-color:white}
+.public-site .public-journey .action:not(.plain):hover,.public-site .founder-quote .action:not(.plain):hover{background:var(--brand-gold-wash);border-color:var(--brand-gold-wash)}
+.public-site footer{background:#f9f8f4;border-top:2px solid #d5bb7b}
+.public-site a:focus-visible,.public-site summary:focus-visible{outline-color:#a57c29}
