@@ -34,7 +34,22 @@ await guest('claimRoom',{token:invite.url.split('/').pop()});await other('claimR
 const a=randomUUID(),b=randomUUID();const founder=await admin('conference',{id:joinId,token:a});const remote=await guest('conference',{id:joinId,token:b});assert.equal(founder.secret,remote.secret)
 await admin('media',{id:joinId,token:a,counter:1,after:0,data:'encrypted-packet'});const packet=await guest('media',{id:joinId,token:b,counter:1,after:0,data:'another-packet'});assert.equal(packet.packets[0].data,'encrypted-packet')
 await admin('finishInstant',{id:joinId});await guest('conference',{id:joinId,token:b},400)
-studio=new ThaStudio(ctx,env);assert.equal((await admin('view')).records.length,3);assert.equal((await client('view')).records.length,3);assert.equal((await client('view')).profile.name,'Sample Tester')
+assert.equal((await other('view')).programmeProposals,undefined)
+ assert((await client('view')).programmeProposals.study.length>10)
+ await client('clarityEnquiry',{course:'study'})
+ assert((await admin('view')).contactEnquiries.some(x=>x.message.includes('Clarity Call')))
+ const parentId=pending.id
+ for(let phase=2;phase<=7;phase++){
+  const next=await admin('nextPhase',{id:parentId})
+  assert.equal(next.records.find(r=>r.id===parentId).phase,phase)
+  const scheduled=await admin('simpleBook',{id:parentId,slot:'now',zone:'UTC'})
+  assert.equal(scheduled.records.find(r=>r.id===parentId).minutes,phase===7?30:75)
+  await admin('complete',{id:parentId})
+ }
+ const complete=(await admin('issueCertificate',{id:parentId})).records.find(r=>r.id===parentId)
+ assert.equal(complete.phaseHistory.length,7);assert(complete.certificate.ref)
+ await other('issueCertificate',{id:parentId},400)
+ studio=new ThaStudio(ctx,env);assert.equal((await admin('view')).records.length,3);assert.equal((await client('view')).records.length,3);assert.equal((await client('view')).profile.name,'Sample Tester')
 assert.equal((await studio.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:'https://other.test','Content-Type':'application/json'},body:'{}'}))).status,403)
 let routed;await worker.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'}),{...env,STUDIO:{idFromName(name){routed=name;return name},get(){return {fetch:()=>new Response('ok')}}}});assert.equal(routed,'tha-public-demo-v2')
 console.log('Cloudflare adapter: isolated public demo, password-only admin, OTP, client isolation, invitation, two-way call packets, persistence and same-origin validation passed.')

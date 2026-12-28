@@ -4,9 +4,12 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  const role=founder?'founder':'client',other=founder?'Client':'Founder'
  const back=record?.guest?'resume':record?.instant?'admin/sessions':id==='sample'?'home':(founder?'admin/'+id:'portal/sessions')
  const titles=['THA-Workbook','Responsive-Parenting-Client','Professional-Vitality-Client','Scholar-Mindset-Client']
- const names=['Session workbook','Responsive Parenting','Professional Vitality','Scholar Mindset']
+ const names=['Sample session workbook','Responsive Parenting sample','Professional Vitality sample','Scholar Mindset sample']
+ const phaseOne=record?.instant||record?.course?.id==='study'&&(!record.phase||record.phase===1)
+ if(phaseOne){titles.push('Scholar-Mindset-Phase-1');names.push('Scholar Mindset - Phase 1: Site Survey')}
+ const staticCount=titles.length
  for(const m of assigned){titles.push(m.key);names.push(m.name.replace(/[<>&]/g,'')+' · v'+m.rev)}
- const count=i=>docs[i]?.numPages||(i===0?9:i<=3?2:1)
+ const count=i=>docs[i]?.numPages||(i===0?9:i<=3?2:i===4&&phaseOne?11:1)
  const q=s=>root.querySelector(s)
  document.title='Video + workbook | THA'
  root.innerHTML=`<div class="live">
@@ -43,7 +46,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  get('join').textContent=left>0?'Opens in '+Math.ceil(left/60000)+' min':'Join video call'
  }
  waiting()
- const draftKey='tha:workbook:'+id+'-'+assigned.map(x=>x.key).join('.')
+ const draftKey='tha:workbook:'+id+'-phase-'+(record?.phase||1)+'-'+assigned.map(x=>x.key).join('.')
  const layer=get('markup'),ctx=layer.getContext('2d')
  let tracking=false,previous,preview,startedAt=0,strokes={},pointerTimer,retries=0
  function renderMarks(){
@@ -135,7 +138,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  fields.append(el)
  }
  async function page(i,n,local=true){
- if(!Number.isInteger(i)||!titles[i]||!Number.isInteger(n)||n<1||n>(i>3&&!docs[i]?10000:count(i)))return
+ if(!Number.isInteger(i)||!titles[i]||!Number.isInteger(n)||n<1||n>(i>=staticCount&&!docs[i]?10000:count(i)))return
  const job=++draw
  clearShare()
  if(local&&follow&&dc?.readyState==='open')follow.checked=false
@@ -155,7 +158,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  if(job!==draw)return
  if(!docs[i]){
  const src=assets[titles[i]]
- const doc=await pdf.getDocument({...(i>3?{data:await getPdf(titles[i])}:src?{data:Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))}:{url:'/'+titles[i]+'.pdf'}),useSystemFonts:true,isEvalSupported:false}).promise
+ const doc=await pdf.getDocument({...(i>=staticCount?{data:await getPdf(titles[i])}:src?{data:Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))}:{url:'/'+titles[i]+'.pdf'}),useSystemFonts:true,isEvalSupported:false}).promise
  if(job!==draw){doc.destroy();return}
  docs[i]=doc;for(const [key,value] of Object.entries(values[i]))doc.annotationStorage.setValue(key,{value})
  }
@@ -305,7 +308,7 @@ export function openRoom(root,{offline,assets,record,founder,assigned=[],getPdf}
  }catch(e){stop(e.name==='NotAllowedError'?'Camera or microphone blocked. Allow both and retry.':e.name==='NotFoundError'?'Camera or microphone unavailable.':e.message)}
  }
  get('join').onclick=join
- page(0,1,false)
+ page(phaseOne?4:0,1,false)
  const quit=()=>{endCheck();stopCall?.()}
  const warn=e=>{if(changed.size){e.preventDefault();e.returnValue=''}}
  const guard=e=>{if(e.target.closest('a[href^="#"]:not([target])')&&changed.size&&!confirm('Leave without saving changes to '+[...changed].map(i=>names[i]).join(', ')+'?'))e.preventDefault()}

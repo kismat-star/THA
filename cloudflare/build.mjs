@@ -3,13 +3,14 @@
 import {readFileSync as read,writeFileSync as write,mkdirSync,cpSync} from 'node:fs'
 import {shell} from '../shell.mjs'
 import {programmes} from '../lib/flow.mjs'
+import './make-workbook.mjs'
 const src=p=>read(p,'utf8').replaceAll('\r\n','\n')
 const must=(s,a,b)=>{if(!s.includes(a))throw Error('Cloudflare adapter source changed: '+a.slice(0,70));return s.replace(a,b)}
 mkdirSync('cloudflare/site',{recursive:true});mkdirSync('cloudflare/generated',{recursive:true})
 cpSync('public','cloudflare/site',{recursive:true})
 for(const p of ['ui.mjs','room.mjs','conference.mjs','practice-ui.mjs'])cpSync(p,'cloudflare/site/'+p)
 mkdirSync('cloudflare/site/lib',{recursive:true})
-for(const p of ['flow.mjs','practice.mjs'])cpSync('lib/'+p,'cloudflare/site/lib/'+p)
+for(const p of ['flow.mjs','practice.mjs','journey.mjs','client-content.mjs'])cpSync('lib/'+p,'cloudflare/site/lib/'+p)
 cpSync('app/style.css','cloudflare/site/style.css')
 write('cloudflare/site/start.mjs',`import {mount} from './ui.mjs';const routes={admin:'admin',portal:'resume',about:'founder',programmes:'programmes',framework:'framework','how-it-works':'approach',contact:'contact',...${JSON.stringify(Object.fromEntries(programmes.map(c=>[c.name.toLowerCase().replaceAll(' ','-'),'journey/'+c.id])))}};const path=location.pathname.split('/').filter(Boolean)[0];if(!location.hash&&routes[path])history.replaceState(null,'','#'+routes[path]);mount(document.querySelector('#site'));`)
 const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>The Human Architecture Framework | Prof. Dr. Bhumi Sarvaiya</title><link rel="stylesheet" href="/style.css"></head><body><div id="site">'+shell+'</div><script type="module" src="/start.mjs"></script></body></html>'

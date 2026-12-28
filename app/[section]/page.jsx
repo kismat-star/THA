@@ -2,6 +2,8 @@ import {notFound} from 'next/navigation'
 import Home from '../page'
 import {programmes} from '../../lib/flow.mjs'
 const entries={
+ admin:['admin','Founder workspace','Private founder workspace'],
+ portal:['resume','Client portal','Client journey and session booking'],
  about:['founder','About Prof. Dr. Bhumi Sarvaiya','Meet the founder and learn how illustrated exercises guide private consultations.'],
  programmes:['programmes','Consulting programmes','Find support for family routines, working life or studying.'],
  framework:['framework','The framework','Explore your responses to everyday situations.'],
