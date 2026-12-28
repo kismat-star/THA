@@ -336,6 +336,11 @@ function programmePage(){
  }
  root.innerHTML=original
  root.querySelectorAll('nav[aria-label=Main],nav[aria-label=Mobile]').forEach(n=>{n.innerHTML='<a href="#home">Home</a><a href="#framework">About HAF</a><a href="#founder">Founder</a><a href="#approach">Approach</a><a href="#programmes">Explore Your Journey</a><a href="#contact">Contact</a>'})
+ if(publicPage){
+  const items=[['home','Home'],['framework','About HAF'],['founder','Founder'],['approach','Approach'],['contact','Contact']]
+  const nav=items.map(([r,n])=>'<a href="#'+r+'">'+n+'</a>').join('')
+  $('header').innerHTML='<div class="wrap bar architecture-nav"><a class="logo" href="#home"><img src="/brand.svg" alt="The Human Architecture Framework, home"></a><nav aria-label="Main" class="architecture-links">'+nav+'</nav><div class="architecture-actions"><a class="architecture-explore" href="#programmes">Explore Your Journey <span aria-hidden="true">&#8599;</span></a><a class="contact" href="#resume">My Journey <span aria-hidden="true">&#8594;</span></a></div><details class="menu"><summary aria-label="Navigation menu"><i></i><i></i></summary><nav aria-label="Mobile">'+nav+'<a class="mobile-explore" href="#programmes">Explore Your Journey <span aria-hidden="true">&#8599;</span></a></nav></details></div>'
+ }
  const main=$('main');main.dataset.route=route
  const pages={framework:'Framework',programmes:'Explore your journey',founder:'Meet the founder',approach:'Approach',contact:'Contact',resume:'My Journey',admin:'Founder workspace'}
  document.title=(c?.name||pages[route]||'Home')+' | The Human Architecture Framework™'
@@ -384,7 +389,7 @@ function programmePage(){
  else if(route==='admin')main.innerHTML=offline||state.admin?record?manage(record)+panels.office(record):dashboard(key,path):sub('Restricted access','Founder sign-in',p(state.demoLogin?'Demo only. Use the founder email and password. Do not enter real client records.':'Use your private founder credentials.'),form('login',(state.adminEmailRequired?input('email','Founder email','email','','autocomplete="username"'):'')+(state.staging&&!state.demoLogin?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')+input('password','Password','password','','autocomplete="current-password"')+(state.mfa?input('otp','Email code · leave blank to request one','text','','autocomplete="one-time-code" data-optional'):''),'Sign in'))
  else if(Object.hasOwn(policy,route)){const [title,a,b]=policy[route];main.innerHTML=sub('The Human Architecture Framework™',title,p(escape(route==='insights'&&s.caseNote?s.caseNote:a))+p(b),link('contact','Contact'))}
  if(!compact()&&!['','home','framework','programmes','founder'].includes(route))panels.publicSite(main,route)
- if(publicPage){main.querySelectorAll('img.art, img.building').forEach(el=>el.remove());root.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+(route||'home'))a.setAttribute('aria-current','page')})}
+ if(publicPage){main.querySelectorAll('img.art, img.building').forEach(el=>el.remove());root.querySelectorAll('nav a,.architecture-explore').forEach(a=>{if(a.getAttribute('href')==='#'+(route==='journey'?'programmes':route||'home'))a.setAttribute('aria-current','page')})}
  workspaceShell(route,key)
  panels.refresh(root)
  if($('[name=stage]'))filterRecords()
