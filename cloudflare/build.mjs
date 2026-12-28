@@ -22,15 +22,15 @@ const metadata={
  programmes:['Consulting programmes',website.programmes[3]],
  framework:['About HAF',website.framework[4]],
  'how-it-works':['Approach',website.approach[4]],
- contact:['Contact the practice','International online consulting. Monday–Saturday, 10 AM–7 PM IST.'],
+ contact:['Contact the practice','International online consulting. Monday-Saturday, 10 AM-7 PM IST.'],
  admin:['Founder workspace','Private founder workspace'],
  portal:['Client portal','Client journey and session booking'],
  ...Object.fromEntries(programmes.map(c=>[c.name.toLowerCase().replaceAll(' ','-'),[c.name,publicProgrammes[c.id][3]]]))
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 for(const [path,[title,description]] of Object.entries(metadata)){
- const full=title+' | The Human Architecture Framework™'
- const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(full)+'</title><meta name="description" content="'+esc(description)+'"><link rel="icon" type="image/svg+xml" href="/brand.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tailwind.css"></head><body><div id="site" data-booting>'+shell+'</div><div id="tha-boot" role="status" aria-live="polite"><p>Loading The Human Architecture Framework…</p><noscript>Enable JavaScript to view the website.</noscript></div><script type="module" src="/start.mjs"></script></body></html>'
+ const full=title+' | The Human Architecture FrameworkT'
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(full)+'</title><meta name="description" content="'+esc(description)+'"><link rel="icon" type="image/svg+xml" href="/brand.svg"><link rel="stylesheet" href="/style.css?v=editorial-1"></head><body><div id="site" data-booting>'+shell+'</div><div id="tha-boot" role="status" aria-live="polite"><p>Loading The Human Architecture Framework.</p><noscript>Enable JavaScript to view the website.</noscript></div><script type="module" src="/start.mjs"></script></body></html>'
  const dir='cloudflare/site/'+path
  mkdirSync(dir,{recursive:true});write(dir+'/index.html',html)
 }
@@ -54,5 +54,7 @@ conference=must(conference,'const cleaner=setInterval(()=>expire(Date.now()),500
 conference=conference.replace("from './flow.mjs'","from '../../lib/flow.mjs'")
 write('cloudflare/generated/conference.mjs',conference)
 const tailwindCli=createRequire(import.meta.url).resolve('tailwindcss/lib/cli.js')
-execFileSync(process.execPath,[tailwindCli,'-i','app/tailwind.css','-o','cloudflare/site/tailwind.css','-c','tailwind.config.cjs','--minify'],{stdio:'inherit'})
-console.log('Built THA static interface, Tailwind stylesheet and Worker adapter.')
+execFileSync(process.execPath,[tailwindCli,'-i','app/tailwind.css','-o','cloudflare/generated/tailwind.css','-c','tailwind.config.cjs','--minify'],{stdio:'inherit'})
+write('cloudflare/site/style.css',src('app/style.css')+'\n'+src('cloudflare/generated/tailwind.css'))
+console.log('Built THA static interface, bundled Tailwind stylesheet and Worker adapter.')
+
