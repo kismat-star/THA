@@ -1,4 +1,8 @@
 # THA staging deployment
+
+**Cloudflare live demo** (`/portal/`, `/admin/`): uses a separate demo-only store (`tha-public-demo-v2`) rather than the former private staging store. Client: any fictional email, request OTP, enter `123`; admin: `admin@tha.com`, password `123`. No additional key or real email delivery. These shared credentials do not provide real authentication; never enter real client or sensitive information. The encryption seed remains server-side. The previous protected store is not migrated or deleted.
+
+The instructions below apply to the separate Render/local private staging deployment.
 Use a **new private GitHub repository** and the included Render Blueprint. The free web service may sleep after 15 minutes and lose its SQLite data when restarted. Only fictional data is allowed. For continued storage, set THA_STAGING_DATABASE_URL to a dedicated staging Supabase PostgreSQL connection string in Render's Environment settings (TLS verified). No production database may be used. A single persistent application instance is needed because room signals and short-lived media packets reside in memory.
 
 Render generates THA_STAGE_KEY (private staging access code) and THA_STAGE_SEED (server encryption seed). Get the staging access code from the Render environment settings and share it privately with the demo tester. Keep the seed secret and never commit either value.

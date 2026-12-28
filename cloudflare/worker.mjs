@@ -5,9 +5,11 @@ import {createHash} from 'node:crypto'
 const digest=v=>createHash('sha256').update(v).digest('hex')
 const json=(data,status=200,headers={})=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...headers}})
 const error=(message,status=400)=>json({error:message},status)
-const validSecrets=env=>typeof env.THA_STAGE_KEY==='string'&&env.THA_STAGE_KEY.length>=32&&typeof env.THA_STAGE_SEED==='string'&&env.THA_STAGE_SEED.length>=32&&env.THA_STAGE_KEY!==env.THA_STAGE_SEED
+const validSecrets=env=>typeof env.THA_STAGE_SEED==='string'&&env.THA_STAGE_SEED.length>=32
 
-// All calls use one SQLite-backed Durable Object. This preserves serialized
+// This public test demo uses a fresh isolated SQLite-backed Durable Object.
+// Never point this weak-login demo at the previous protected store.
+// This preserves serialized
 // booking updates and live room seats across requests, with encrypted records.
 export class ThaStudio {
  constructor(ctx,env){
@@ -29,7 +31,7 @@ export class ThaStudio {
     ctx.storage.transactionSync(()=>{ctx.storage.sql.exec('DELETE FROM state');for(let i=0;i<data.length;i+=524288){const b=data.subarray(i,i+524288);ctx.storage.sql.exec('INSERT INTO state VALUES (?,?)',i/524288,b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength))}})
    }}
   }
-  const settings={THA_STAGING:'enabled',THA_STAGE_KEY:env.THA_STAGE_KEY,THA_ADMIN_EMAIL:'admin@tha.com',THA_ORIGIN:origin,THA_MFA:'disabled',THA_SEND:'disabled',THA_ZOOM:'disabled',THA_SIGN:'disabled',THA_ICE_SERVERS:JSON.stringify([{urls:'stun:stun.cloudflare.com:3478'}]),THA_TURN_ID:env.THA_TURN_ID,THA_TURN_SECRET:env.THA_TURN_SECRET,THA_CRON_KEY:digest('stage-cron\0'+env.THA_STAGE_SEED)}
+  const settings={THA_STAGING:'enabled',THA_DEMO_LOGIN:'enabled',THA_ADMIN_EMAIL:'admin@tha.com',THA_ORIGIN:origin,THA_MFA:'disabled',THA_SEND:'disabled',THA_ZOOM:'disabled',THA_SIGN:'disabled',THA_ICE_SERVERS:JSON.stringify([{urls:'stun:stun.cloudflare.com:3478'}]),THA_TURN_ID:env.THA_TURN_ID,THA_TURN_SECRET:env.THA_TURN_SECRET,THA_CRON_KEY:digest('stage-cron\0'+env.THA_STAGE_SEED)}
   return createServer(settings,storage,p=>p==='123')
  }
  async fetch(req){
@@ -63,5 +65,5 @@ export default {async fetch(req,env){
  if(url.pathname!=='/api')return env.ASSETS.fetch(req)
  if(!validSecrets(env))return error('Staging configuration pending.',503)
  if(url.protocol!=='https:'||req.method!=='POST'||req.headers.get('origin')!==url.origin)return new Response(null,{status:403})
- return env.STUDIO.get(env.STUDIO.idFromName('tha-private-staging-v1')).fetch(req)
+ return env.STUDIO.get(env.STUDIO.idFromName('tha-public-demo-v2')).fetch(req)
 }}

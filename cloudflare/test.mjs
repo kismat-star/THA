@@ -1,17 +1,20 @@
-import { ThaStudio } from './worker.mjs'
+import worker, { ThaStudio } from './worker.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 const db=new DatabaseSync(':memory:')
 const ctx={blockConcurrencyWhile:fn=>fn(),storage:{sql:{exec(q,...args){args=args.map(a=>a instanceof ArrayBuffer?new Uint8Array(a):a);const s=db.prepare(q);return {toArray:()=>s.all(...args),...(!/^SELECT/i.test(q)?{result:s.run(...args)}:{})}}},transactionSync(fn){db.exec('BEGIN');try{fn();db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}}}}
-const env={THA_STAGE_KEY:randomBytes(32).toString('hex'),THA_STAGE_SEED:randomBytes(32).toString('hex')}
+const env={THA_STAGE_SEED:randomBytes(32).toString('hex')}
 const origin='https://tha.test';let studio=new ThaStudio(ctx,env)
 function visitor(){let cookie='';return async(action,data={},status=200)=>{const r=await studio.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({action,data})}));const j=await r.json();assert.equal(r.status,status,JSON.stringify(j).slice(0,200));if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return j}}
 const admin=visitor(),client=visitor(),guest=visitor(),other=visitor()
-await admin('login',{email:'admin@tha.com',password:'123'},400)
-assert((await admin('login',{email:'admin@tha.com',password:'123',stageKey:env.THA_STAGE_KEY})).admin)
-await client('clientCode',{email:'sample@example.org',stageKey:env.THA_STAGE_KEY})
-assert.equal((await client('clientLogin',{email:'sample@example.org',otp:'123',stageKey:env.THA_STAGE_KEY})).clientEmail,'sample@example.org')
+await admin('login',{email:'admin@tha.com',password:'wrong'},400)
+await admin('login',{email:'sample@example.org',password:'123'},400)
+assert.equal((await other('view')).demoLogin,true)
+assert((await admin('login',{email:'admin@tha.com',password:'123'})).admin)
+await client('clientCode',{email:'sample@example.org'})
+await client('clientLogin',{email:'sample@example.org',otp:'999'},400)
+assert.equal((await client('clientLogin',{email:'sample@example.org',otp:'123'})).clientEmail,'sample@example.org')
 const prof=await client('saveProfile',{name:'Sample Tester',phone:'+910000000000',country:'India',zone:'UTC',language:'English'});assert.equal(prof.profile.name,'Sample Tester');assert.equal((await other('view')).profile,undefined);await other('saveProfile',{name:'Unauthorised',zone:'UTC',language:'English'},400);assert(!((await admin('view')).profile||{}).phone)
 const report=await client('enquire',{course:'work',name:'Fictional client',email:'sample@example.org',country:'India',consent:true});assert.equal(report.records.length,1);assert.equal((await other('view')).records.length,0)
 const slot=Date.now()+48*3600000;await admin('slot',{slot})
@@ -33,4 +36,5 @@ await admin('media',{id:joinId,token:a,counter:1,after:0,data:'encrypted-packet'
 await admin('finishInstant',{id:joinId});await guest('conference',{id:joinId,token:b},400)
 studio=new ThaStudio(ctx,env);assert.equal((await admin('view')).records.length,3);assert.equal((await client('view')).records.length,3);assert.equal((await client('view')).profile.name,'Sample Tester')
 assert.equal((await studio.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:'https://other.test','Content-Type':'application/json'},body:'{}'}))).status,403)
-console.log('Cloudflare adapter: staging access, OTP, client isolation, invitation, two-way call packets, persistence and same-origin validation passed.')
+let routed;await worker.fetch(new Request(origin+'/api',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'}),{...env,STUDIO:{idFromName(name){routed=name;return name},get(){return {fetch:()=>new Response('ok')}}}});assert.equal(routed,'tha-public-demo-v2')
+console.log('Cloudflare adapter: isolated public demo, password-only admin, OTP, client isolation, invitation, two-way call packets, persistence and same-origin validation passed.')
