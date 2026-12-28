@@ -172,16 +172,20 @@ function dashboard(tab,filter){
   const fields=eligible.length?form('simpleBook',input('name','Your name','text',profile().name||records[0]?.name||'','maxlength="100"')+select('course','Programme',eligible.map(c=>[c.id,c.name]),eligible.some(c=>c.id===course)?course:eligible[0].id)+zoneField()+select('slot','Appointment',available.length?[...available,['request','Request another time']]:[['request','Request a time']])+consent('I agree to the use of my details for this session.')+link('privacy','Privacy policy','line'),available.length?'Book session':'Request session'):p('Your active programmes are listed here.')
   return top('My Journey',offline?'Sample consultations':'Welcome, '+escape(accountName()),(state.demoLogin?'<p class="warn">Test demo only. Do not enter real or sensitive information.</p>':'')+'<div class="portal-stats"><div><strong>'+records.filter(r=>isBooked(r)).length+'</strong><span>Booked</span></div><div><strong>'+records.filter(r=>canSchedule(r)).length+'</strong><span>Awaiting booking</span></div><div><strong>'+records.filter(r=>r.state==='done').length+'</strong><span>Completed</span></div></div><div class="simple-grid">'+card('Book a session',fields+(course?programProposal(course):''))+card('My sessions','<div id="portal-session-list">'+portalSessions()+'</div>'+(!offline?btn('view','Refresh sessions','','plain'):''))+'</div>',false)
  }
- function clientSignIn(){
-  const fields=input('email','Client email','email','','autocomplete="email"')+(state.staging&&!state.demoLogin?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')
-  return top('Client sign in',state.demoLogin?'Demo only. Use a fictional email, request OTP, then enter 123. No email is sent.':state.staging?'Use a fictional email. Test OTP: 123.':'Enter your email and verification code.','<div class="simple-login">'+card('Sign in or register','<form data-action="clientLogin">'+fields+'<button class="secondary" name="mode" value="request" formnovalidate>Request OTP</button>'+input('otp','OTP','text','','inputmode="numeric" autocomplete="one-time-code"')+'<button class="action">Sign in</button></form>'+link('admin','Founder sign-in','line'))+'</div>',false)
+ function clientSignIn(mode=''){
+  const register=mode==='register',continuing=mode==='continue'
+  const fields=input('email','Email address','email','','autocomplete="email"')+(state.staging&&!state.demoLogin?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')
+  const title=register?'Register':continuing?'Continue Journey':'Your Journey'
+  const description=register?'Verify your email to start a new journey.':continuing?'Verify your email to access your client dashboard.':'Register or sign in using your email.'
+  const switchLink=register?'<a class="line" href="#resume/continue">Already registered? Continue Journey</a>':'<a class="line" href="#resume/register">New to HAF? Register</a>'
+  return top(title,description,'<div class="simple-login journey-login">'+card('Email verification',(state.demoLogin?'<p class="warn">Test only: use a fictional email, request OTP and enter 123. No email is sent.</p>':state.staging?'<p class="warn">Use a fictional email. Test OTP: 123.</p>':'')+'<form data-action="clientLogin">'+fields+'<button class="secondary" name="mode" value="request" formnovalidate>Request OTP</button>'+input('otp','OTP','text','','inputmode="numeric" autocomplete="one-time-code"')+'<button class="action">'+(register?'Verify & register':'Continue Journey')+'</button></form><div class="journey-login-links">'+switchLink+link('admin','Founder sign-in','line')+'</div>')+'</div>',false)
  }
- function compactJourney(course){
+ function compactJourney(course,mode){
   if(course)chosenCourse=course
   const guest=state.records.find(r=>r.guest)
   if(guest)return top('Your consultation','Private invitation',card('Video + interactive PDF',link('room/'+guest.id,'Join session')+btn('logout','Leave guest session','','plain')),false)
   if(state.admin&&!offline)return top('Signed in as founder','Open the founder dashboard or use another browser for client access.',card('Founder account',link('admin','Founder dashboard')+btn('logout','Sign out','','plain')),false)
-  if(!offline&&!state.clientEmail)return clientSignIn()
+  if(!offline&&!state.clientEmail)return clientSignIn(mode)
   return clientHome(course||chosenCourse)
  }
 
@@ -321,6 +325,11 @@ function programmePage(){
  '<section class="public-journey"><div class="wrap public-section"><div class="section-heading"><div>'+label('One architectural approach')+'<h2>Three journeys.<br><em>Seven guided phases.</em></h2></div><div>'+p(escape(website.programmes[4]))+link('framework','Explore the framework','line')+'</div></div>'+phaseDisplay()+'<div class="programme-next">'+p(escape(website.programmes[34]))+p(escape(website.programmes[38]))+link('resume','Client portal')+'</div></div></section>'
 }
 
+ function journeyAccess(){
+  if(state.admin&&!offline)return '<a class="journey-trigger" href="#admin">Founder workspace <span aria-hidden="true">&#8594;</span></a>'
+  if(offline||state.clientEmail||state.records.some(r=>r.guest))return '<a class="journey-trigger" href="#resume">Your Journey <span aria-hidden="true">&#8594;</span></a>'
+  return '<details class="journey-access"><summary class="journey-trigger">Your Journey <span class="journey-chevron" aria-hidden="true"></span></summary><div class="journey-dropdown"><a href="#resume/register"><span class="journey-option-icon" aria-hidden="true">+</span><span><strong>Register</strong><small>New to HAF? Start your journey.</small></span><span class="journey-arrow" aria-hidden="true">&#8594;</span></a><a href="#resume/continue"><span class="journey-option-icon" aria-hidden="true">&#8599;</span><span><strong>Continue Journey</strong><small>Already registered? Sign in.</small></span><span class="journey-arrow" aria-hidden="true">&#8594;</span></a></div></details>'
+ }
  function render(){
  clearInterval(ticker);panels=kit();closeRoom?.();closeRoom=null
  const [route,key,path]=location.hash.slice(1).split('/')
@@ -339,7 +348,7 @@ function programmePage(){
  if(publicPage){
   const items=[['home','Home'],['framework','About HAF'],['founder','Founder'],['approach','Approach'],['contact','Contact']]
   const nav=items.map(([r,n])=>'<a href="#'+r+'">'+n+'</a>').join('')
-  $('header').innerHTML='<div class="wrap bar architecture-nav"><a class="logo" href="#home"><img src="/brand.svg" alt="The Human Architecture Framework, home"></a><nav aria-label="Main" class="architecture-links">'+nav+'</nav><div class="architecture-actions"><a class="architecture-explore" href="#programmes">Explore Your Journey <span aria-hidden="true">&#8599;</span></a><a class="contact" href="#resume">My Journey <span aria-hidden="true">&#8594;</span></a></div><details class="menu"><summary aria-label="Navigation menu"><i></i><i></i></summary><nav aria-label="Mobile">'+nav+'<a class="mobile-explore" href="#programmes">Explore Your Journey <span aria-hidden="true">&#8599;</span></a></nav></details></div>'
+  $('header').innerHTML='<div class="wrap bar architecture-nav"><a class="logo" href="#home"><img src="/brand.svg" alt="The Human Architecture Framework, home"></a><nav aria-label="Main" class="architecture-links">'+nav+'</nav><div class="architecture-actions">'+journeyAccess()+'</div><details class="menu"><summary aria-label="Navigation menu"><i></i><i></i></summary><nav aria-label="Mobile">'+nav+'</nav></details></div>'
  }
  const main=$('main');main.dataset.route=route
  const pages={framework:'Framework',programmes:'Explore your journey',founder:'Meet the founder',approach:'Approach',contact:'Contact',resume:'My Journey',admin:'Founder workspace'}
@@ -364,7 +373,7 @@ function programmePage(){
  footer.querySelector('.note').innerHTML=p('The Human Architecture Framework™ provides evidence-informed educational and consulting guidance and is not a substitute for appropriate clinical assessment, diagnosis or treatment.')+p('Based in India | Available for international online consulting')+link('contact','Contact the practice','line')
  footer.querySelector('.end').insertAdjacentHTML('beforebegin',`<div class="links"><a href="#resume">My Journey</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#disclaimer">Disclaimer</a>${s.caseNote?'<a href="#insights">Client insights</a>':''}<a href="#admin">Founder dashboard</a>${offline?'<a href="#room/sample">Video + workbook</a><a href="#admin/sessions">Sample PDFs</a>':''}</div>`)
  if(!route||route==='home')main.innerHTML=homePage()
- else if(compact()&&['resume','portal','book','proposal','return'].includes(route))main.innerHTML=route==='portal'&&state.clientEmail&&!state.admin?portalPage(key):compactJourney(c?.id)
+ else if(compact()&&['resume','portal','book','proposal','return'].includes(route))main.innerHTML=route==='portal'&&state.clientEmail&&!state.admin?portalPage(key):compactJourney(c?.id,route==='resume'?key:undefined)
  else if(compact()&&route==='journey'&&c)main.innerHTML=programmeDetail(c)
  else if(compact()&&route==='finder')main.innerHTML=sub('Find a programme','Choose your programme',p('Choose the situation you most want to work on.'),choices)
  else if(route==='framework')main.innerHTML=frameworkPage()
@@ -383,7 +392,7 @@ function programmePage(){
  else if(!offline&&state.admin)main.innerHTML=sub('Founder access','Signed in as founder',p('Sign out or open a private browser window to sign in as a client.')+btn('logout','Sign out','','plain'),link('admin','Open founder dashboard'))
  else if(!offline&&!state.clientEmail&&!state.records.length){
  const fields=input('email','Client email','email','','autocomplete="email"')+(state.staging&&!state.demoLogin?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')
- main.innerHTML=sub('Client access','Register or sign in',p(state.demoLogin?'Demo only. Enter a fictional email, request OTP, then enter 123. No email is sent.':state.staging?'Test environment only. Enter a fictional email and the private staging access code, request an OTP, then enter 123. No email is sent.':'Enter your email to receive a verification code.'),form('clientCode',fields,'Request OTP')+'<hr>'+form('clientLogin',fields+input('otp','Verification code','text','','inputmode="numeric" autocomplete="one-time-code"'),'Verify and continue')+link('admin','Founder sign-in','line'))
+ main.innerHTML=sub('Client access',key==='register'?'Register':key==='continue'?'Continue Journey':'Register or sign in',p(state.demoLogin?'Demo only. Enter a fictional email, request OTP, then enter 123. No email is sent.':state.staging?'Test environment only. Enter a fictional email and the private staging access code, request an OTP, then enter 123. No email is sent.':'Enter your email to receive a verification code.'),form('clientCode',fields,'Request OTP')+'<hr>'+form('clientLogin',fields+input('otp','Verification code','text','','inputmode="numeric" autocomplete="one-time-code"'),'Verify and continue')+link('admin','Founder sign-in','line'))
  }else main.innerHTML=sub('Personal access','My Journey',notice()+(!offline&&state.clientEmail?p('Signed in as '+escape(state.clientEmail)):'')+(state.records.length?state.records.map(r=>link('proposal/'+r.id,r.course.name+' &middot; '+escape(r.name)+' &middot; '+titles[r.state],'row')).join(''):p('No saved proposals yet.'))+(offline?'':btn('logout','Sign out','','plain')),link('programmes','Choose a programme')+(!offline&&state.staging&&state.clientEmail?p(state.demoLogin?'You can sign in on another device with the same fictional email and test OTP.':'You can sign in on another device with the same email, private staging access code and test OTP.'):!offline&&!state.clientEmail&&state.delivery?form('recover',input('email','Enquiry email','email'),'Request a fresh link'):!offline&&!state.clientEmail?p('To access a registered client account, sign out and sign in with your email.'):''))
  }
  else if(route==='admin')main.innerHTML=offline||state.admin?record?manage(record)+panels.office(record):dashboard(key,path):sub('Restricted access','Founder sign-in',p(state.demoLogin?'Demo only. Use the founder email and password. Do not enter real client records.':'Use your private founder credentials.'),form('login',(state.adminEmailRequired?input('email','Founder email','email','','autocomplete="username"'):'')+(state.staging&&!state.demoLogin?input('stageKey','Private staging access code','password','','autocomplete="off"'):'')+input('password','Password','password','','autocomplete="current-password"')+(state.mfa?input('otp','Email code · leave blank to request one','text','','autocomplete="one-time-code" data-optional'):''),'Sign in'))
@@ -521,6 +530,8 @@ async function click(e){
  return
  }
  const el=e.target.closest('button[data-action]')
+ const d=$('.journey-access')
+ if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false
  const m=$('.menu')
  if(m&&(!m.contains(e.target)||e.target.closest('a')))m.open=false
  if(e.target.closest('a')?.getAttribute('href')===location.hash){window.scrollTo(0,0)};if(!el)return
@@ -550,7 +561,7 @@ function onInput(e){
  if(f?.dataset.action==='intake')sessionStorage.setItem('intake-'+f.dataset.id,JSON.stringify(Object.fromEntries(new FormData(f))))
  if(e.target.name==='zone'&&e.target.form?.elements.slot){zone=e.target.value;const opts=e.target.form.elements.slot.options;for(const o of opts)if(Number(o.value))o.textContent=displayDate(+o.value,zone)}
 }
-function key(e){if(e.key==='Escape'&&$('.menu')?.open){$('.menu').open=false;$('.menu summary').focus()}}
+function key(e){if(e.key!=='Escape')return;const d=$('.journey-access[open]')||$('.menu[open]');if(d){d.open=false;d.querySelector('summary').focus()}}
 function navigate(){
  const claim=location.hash.match(/^#join\/([a-f0-9]{64})$/)?.[1]
  if(claim&&!offline){history.replaceState(null,'','#resume');return run('claimRoom',{token:claim})}
