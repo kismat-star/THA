@@ -7,7 +7,7 @@ let body=shell
 const assets={}
 for(const file of ['pdf.min.mjs','pdf.worker.min.mjs'])assets[file]='data:text/javascript;base64,'+read('public/'+file).toString('base64')
 for(const n of ['THA-Workbook','Professional-Vitality-Client','Responsive-Parenting-Client','Scholar-Mindset-Client','Scholar-Mindset-Phase-1','Scholar-Pattern-Observation'])assets[n]='data:application/pdf;base64,'+read('public/'+n+'.pdf').toString('base64')
-for(let k of ['brand','foundation','structure','tower','building','bridge','study','work','tools','parent']){
+for(let k of ['brand','foundation','structure','tower','building','bridge','study','work','tools','parent','architecture-editorial','founder-placeholder']){
  const n=k+(k==='brand'?'.svg':'.webp')
  assets[k]='data:image/'+(k==='brand'?'svg+xml':'webp')+';base64,'+read('public/'+n).toString('base64')
  body=body.replaceAll('src="/'+n+'"','data-source="'+k+'"')
