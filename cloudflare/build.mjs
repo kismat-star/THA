@@ -1,6 +1,8 @@
 // Build the existing THA interface and shared state machine for Workers.
 // Keep the regular Next.js/Node deployment untouched.
 import {readFileSync as read,writeFileSync as write,mkdirSync,cpSync} from 'node:fs'
+import {createRequire} from 'node:module'
+import {execFileSync} from 'node:child_process'
 import {shell} from '../shell.mjs'
 import {programmes} from '../lib/flow.mjs'
 import {website,publicProgrammes} from '../lib/client-content.mjs'
@@ -28,7 +30,7 @@ const metadata={
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 for(const [path,[title,description]] of Object.entries(metadata)){
  const full=title+' | The Human Architecture Framework™'
- const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(full)+'</title><meta name="description" content="'+esc(description)+'"><link rel="icon" type="image/svg+xml" href="/brand.svg"><link rel="stylesheet" href="/style.css"></head><body><div id="site" data-booting>'+shell+'</div><div id="tha-boot" role="status" aria-live="polite"><p>Loading The Human Architecture Framework…</p><noscript>Enable JavaScript to view the website.</noscript></div><script type="module" src="/start.mjs"></script></body></html>'
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(full)+'</title><meta name="description" content="'+esc(description)+'"><link rel="icon" type="image/svg+xml" href="/brand.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tailwind.css"></head><body><div id="site" data-booting>'+shell+'</div><div id="tha-boot" role="status" aria-live="polite"><p>Loading The Human Architecture Framework…</p><noscript>Enable JavaScript to view the website.</noscript></div><script type="module" src="/start.mjs"></script></body></html>'
  const dir='cloudflare/site/'+path
  mkdirSync(dir,{recursive:true});write(dir+'/index.html',html)
 }
@@ -51,4 +53,6 @@ let conference=src('lib/conference.mjs')
 conference=must(conference,'const cleaner=setInterval(()=>expire(Date.now()),5000)\ncleaner.unref?.()','// Expiration is checked on each room authorization; no global timer in Workers.')
 conference=conference.replace("from './flow.mjs'","from '../../lib/flow.mjs'")
 write('cloudflare/generated/conference.mjs',conference)
-console.log('Built THA static interface and Worker adapter.')
+const tailwindCli=createRequire(import.meta.url).resolve('tailwindcss/lib/cli.js')
+execFileSync(process.execPath,[tailwindCli,'-i','app/tailwind.css','-o','cloudflare/site/tailwind.css','-c','tailwind.config.cjs','--minify'],{stdio:'inherit'})
+console.log('Built THA static interface, Tailwind stylesheet and Worker adapter.')

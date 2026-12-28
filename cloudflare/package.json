@@ -1,1 +1,14 @@
-{"name":"tha-cloudflare-staging","private":true,"type":"module","devDependencies":{"wrangler":"^4.0.0"},"scripts":{"build":"cd .. && node cloudflare/build.mjs","deploy":"wrangler deploy --config ../wrangler.jsonc"}}
+{
+  "name": "tha-cloudflare-staging",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "tailwindcss": "3.4.17",
+    "postcss": "^8.4.49"
+  },
+  "scripts": {
+    "build": "cd .. && node cloudflare/build.mjs",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc"
+  }
+}
