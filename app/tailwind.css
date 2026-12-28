@@ -125,3 +125,11 @@
  .public-site.public-home .home-landing .intro { padding:26px 16px; }
  .public-site.public-home .home-landing h1 { font-size:39px; }
 }
+
+/* Final contrast pass against legacy declarations on the dark editorial sections. */
+.public-site.public-home .home-landing .hero-copy { color:#e1e7ed!important; }
+.public-site .public-journey .public-section p,.public-site .public-journey .section-heading>div:last-child p { color:#e1e7ed!important; }
+.public-site .public-journey .public-section a.line { color:#f5e3b9!important;border-color:#b99850; }
+.public-site .public-journey .public-section>a.action:not(.line) { background:#e2c58b;color:#102640!important;border-color:#e2c58b; }
+.public-site .public-journey .phase-explanations details p { color:#e1e7ed!important; }
+
