@@ -294,9 +294,9 @@ function homePage(){
 }
 function frameworkPage(){
  const f=website.framework
- return '<section class="wrap public-section framework-head"><div class="page-intro">'+label('About HAF')+'<h1>Six pillars.<br><em>One architectural philosophy.</em></h1>'+p(escape(f[4]))+p(escape(f[5]))+'</div><div class="framework-summary">'+p(escape(f[6]))+p(escape(f[7]))+'</div>'+pillarDisplay(true)+pillarDetails()+'</section>'+
+ return '<section class="wrap public-section framework-head"><div class="page-intro">'+label('About HAF')+'<h1>Six pillars.<br><em>One architectural philosophy.</em></h1>'+p(escape(f[4]))+p(escape(f[5]))+'</div>'+pillarDisplay(true)+'<div class="framework-summary">'+p(escape(f[6]))+p(escape(f[7]))+'</div>'+pillarDetails()+'</section>'+
  '<section class="public-journey"><div class="wrap public-section"><div class="section-heading"><div>'+label('The Human Architecture Journey™')+'<h2>Seven phases.<br><em>A personal architecture to carry forward.</em></h2></div><div>'+p('A 90-day guided experience, followed by an integration call four weeks later.')+'</div></div>'+phaseDisplay()+'<div class="phase-explanations">'+phases.map(([verb,stage],i)=>'<details><summary><b>'+String(i+1).padStart(2,'0')+'</b> '+escape(verb)+' — '+escape(stage)+'</summary>'+p(escape(f[55+i*2]||''))+'</details>').join('')+'</div></div></section>'+
- '<section class="wrap editorial modern-long">'+editorial(f.slice(68))+link('programmes','Explore your journey')+'</section>'
+ '<section class="wrap editorial modern-long">'+editorial(f.slice(40,53).concat(f.slice(68)))+link('programmes','Explore your journey')+'</section>'
 }
 function founderPage(){
  const f=website.founder
@@ -318,7 +318,7 @@ function programmeDetail(c){
 }
 function programmePage(){
  return '<section class="wrap public-section programme-head"><div class="section-heading"><div>'+label('Explore your journey')+'<h1>Your architecture.<br><em>Your direction.</em></h1></div><div>'+p(escape(website.programmes[2]))+p(escape(website.programmes[3]))+'</div></div>'+publicProgrammeCards()+'<div class="programmes-language"><strong>Available languages</strong><span>English · Hindi · Gujarati</span><small>Written programme resources are provided in English.</small></div></section>'+
- '<section class="public-journey"><div class="wrap public-section"><div class="section-heading"><div>'+label('One architectural approach')+'<h2>Three journeys.<br><em>Seven guided phases.</em></h2></div><div>'+p(escape(website.programmes[4]))+link('framework','Explore the framework','line')+'</div></div>'+phaseDisplay()+link('resume','Client portal')+'</div></section>'
+ '<section class="public-journey"><div class="wrap public-section"><div class="section-heading"><div>'+label('One architectural approach')+'<h2>Three journeys.<br><em>Seven guided phases.</em></h2></div><div>'+p(escape(website.programmes[4]))+link('framework','Explore the framework','line')+'</div></div>'+phaseDisplay()+'<div class="programme-next">'+p(escape(website.programmes[34]))+p(escape(website.programmes[38]))+link('resume','Client portal')+'</div></div></section>'
 }
 
  function render(){
