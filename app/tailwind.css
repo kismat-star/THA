@@ -270,3 +270,22 @@
  #site .spread-bio p{font-size:16px;line-height:1.65;margin:15px 0}
  #site .spread-more{position:static;display:inline-block;padding:8px 0;font-size:14px}
 }
+
+#site .haf-model.atlas{background:none;border-radius:0;overflow:visible;color:#102640}
+.atlas .dial{position:relative;width:min(100%,56vh);min-width:78%;margin:auto;aspect-ratio:700/720}
+.dial-face,.dial-pillar svg{display:block;width:100%;height:100%}
+#site .atlas .dial button{position:absolute;transform:translate(-50%,-50%);color:var(--tone);transition:all .3s;line-height:1}
+#site .atlas .dial .dial-number{width:10%;aspect-ratio:1;border-radius:50%;border:1px solid #987636;background:#fafafa;color:#102640;font:600 clamp(13px,1.4vw,21px) Georgia,serif}
+#site .atlas .dial .dial-number:is([aria-pressed=true],:hover,:focus-visible){background:#ffe295;border-color:#bd8d25;box-shadow:0 0 19px #f7c44e99}
+#site .atlas .dial .dial-pillar{width:8.82%;height:25%;border-radius:0}
+#site .atlas .dial .dial-pillar:is([aria-pressed=true],:hover,:focus-visible){color:#efb72c;filter:drop-shadow(0 0 6px #ffc93795)}
+#site .atlas .dial .dial-pillar:hover{transform:translate(-50%,-53%)}
+#site .atlas .model-info{background:none;border-color:#dad5c9;padding:13px 0;min-height:152px}
+#site .atlas .model-copy :is(h3,.model-link){color:#102640}
+#site .atlas .model-copy small{color:#795d26}
+#site.public-home .light-intro .atlas .model-info .model-copy p,#site .atlas .model-status{color:#485b6b!important}
+#site .atlas .model-steps{right:0;top:15px}
+#site .atlas .model-steps button{color:#102640;border-color:#cbd1d5}
+#site .atlas .model-steps button:hover{background:#102640;color:white}
+@media(max-width:900px){.atlas .dial{width:min(100%,490px);min-width:0}#site .haf-model.atlas{max-width:510px}}
+@media(max-width:500px){#site .atlas .model-steps{top:3px}#site .atlas .model-info{min-height:185px}}

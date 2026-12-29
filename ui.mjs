@@ -312,20 +312,36 @@ function pillarCaption(i){
  return '<div><small>PILLAR 0'+(i+1)+' / 06</small><h3>'+escape(name)+'</h3><p>'+escape(pillarNotes[i])+'</p>'+(id?link('journey/'+id,'Explore programme','model-link'):'<span class="model-status">Framework only</span>')+'</div>'
 }
 function headModel(){
- return `<section class="haf-model" aria-label="Explore the six pillars"><div class="model-art">
- <svg aria-hidden="true" viewBox="0 0 460 350" fill="none" stroke-linecap="round">
- <defs>
- <linearGradient id="profile-edge" x2="1" y2="1"><stop stop-color="#cb9a55"/><stop offset=".42" stop-color="#fff1ca"/><stop offset="1" stop-color="#b8935b"/></linearGradient>
- <linearGradient id="flutes"><stop stop-color="#071528" stop-opacity=".53"/><stop offset=".25" stop-color="white" stop-opacity=".42"/><stop offset=".46" stop-color="white" stop-opacity=".08"/><stop offset=".84" stop-color="#071528" stop-opacity=".35"/><stop offset="1" stop-color="white" stop-opacity=".18"/></linearGradient>
- <pattern id="paper-lines" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" stroke="#cef0ff" opacity=".09"/></pattern>
- </defs>
- <rect width="460" height="350" fill="url(#paper-lines)"/>
- <g stroke="#d4bc89" stroke-width=".65" opacity=".45"><circle cx="239" cy="172" r="158"/><circle cx="239" cy="172" r="168" stroke-dasharray="1 5"/><path d="M18 225H442M239 5V335M39 91H420" opacity=".42"/></g>
- <path d="M145 339C166 302 155 290 139 291L102 295Q79 295 82 273L84 257Q83 250 73 247Q66 243 77 235Q62 231 69 223L74 213Q76 208 64 206L47 202Q36 198 46 187L77 149C87 135 77 116 96 85C125 36 183 15 244 15C337 15 406 71 406 150C406 198 378 225 356 254C332 285 336 311 363 339" stroke="url(#profile-edge)" stroke-width="2.4" fill="#102640" fill-opacity=".48"/>
- <g stroke="url(#profile-edge)" stroke-width="1"><path d="M103 96Q239 -24 375 96M121 96Q239 -4 357 96M143 96Q239 19 335 96"/><path stroke="#d4bc89" d="M99 225H379M91 230H387M82 235H396"/><path d="M148 238Q208 258 239 319Q266 257 328 238" opacity=".65"/></g>
- <g fill="#edd199"><circle cx="239" cy="73" r="4"/><circle cx="81" cy="172" r="2.6"/><circle cx="397" cy="172" r="2.6"/></g>
- </svg>
- <div class="model-columns" role="group" aria-label="Select a pillar">${pillarData.map(([name],i)=>`<button type="button" data-model="${i}" aria-label="Pillar ${i+1}, ${name}" aria-pressed="${i===2}" style="--tone:${['#6299de','#bc90da','#f5c94e','#f4ae87','#b8d36a','#a1b6cb'][i]};--delay:${i*65}ms"><svg viewBox="0 0 36 116" aria-hidden="true" fill="currentColor" stroke="#152e49" stroke-width=".9" stroke-linejoin="round"><path d="M2 1H34V6H2ZM4 6H32L28 12H8ZM7 12H29V16H7ZM9 16H27L29 100H7ZM6 100H30V104H6ZM8 104H28L33 110H3ZM1 110H35V115H1Z"/><path d="M12 18L11 98M18 18V98M24 18L25 98" stroke="#fff" stroke-opacity=".52" stroke-width="2.2"/><path d="M14 18L13 98M20 18V98M26 18L27 98" stroke-opacity=".32"/><path d="M9 16H27L29 100H7Z" fill="url(#flutes)" stroke="none"/></svg></button>`).join('')}</div></div>
+ const tones=['#6288b5','#a38abb','#d6a849','#da987b','#87a666','#718ba4']
+ const coords=[[148,189],[223,145],[306,121],[394,121],[477,145],[552,189]]
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ const controls=(numbers)=>pillarData.map(([name],i)=>{
+  const [x,y]=numbers?coords[i]:[196+i*62,364]
+  return `<button type="button" class="${numbers?'dial-number':'dial-pillar'}" data-model="${i}" aria-label="${numbers?'Select':'Explore'} pillar ${i+1}, ${name}" aria-pressed="${i===2}" style="left:${x/7}%;top:${y/7.2}%;--tone:${tones[i]}">${numbers?'0'+(i+1):`<svg aria-hidden="true" viewBox="0 0 60 180" stroke="#273951" stroke-opacity=".68" stroke-width="1.1" fill="currentColor" stroke-linejoin="round">
+ <path id="shaft${i}" d="M4 3H56V9H4ZM7 9H53L48 16H12ZM12 16H48V20H12ZM15 20H45V25H15ZM16 25H44L46 151H14ZM12 151H48V156H12ZM9 156H51L54 163H6ZM6 163H54V169H6ZM3 169H57V177H3Z"/>
+ <use href="#shaft${i}" fill="url(#dial-light)" stroke="none"/>
+ ${repeat(5,k=>'<path d="M'+(19+5.5*k)+' 29v118" stroke="#fff" stroke-opacity=".78" stroke-width="2.2"/><path d="M'+(20.6+5.5*k)+' 29v118" stroke-opacity=".42"/>')}
+ <path d="M5 5H55M12 12H48M15 18H45M14 153H46M10 159H50M8 165H52M4 172H56" stroke="white" stroke-opacity=".7"/></svg>`}</button>`
+ }).join('')
+ return `<section class="haf-model atlas" aria-label="Explore the six pillars"><div class="dial">
+ <svg class="dial-face" viewBox="0 0 700 720" aria-hidden="true" fill="none" stroke="#926d2a">
+ <defs><linearGradient id="dial-light"><stop stop-color="#273951" stop-opacity=".25"/><stop offset=".32" stop-color="white" stop-opacity=".75"/><stop offset=".63" stop-color="white" stop-opacity=".22"/><stop offset=".9" stop-color="#102640" stop-opacity=".32"/><stop offset="1" stop-color="white" stop-opacity=".55"/></linearGradient>
+ <path id="profile-line" d="M243 666C269 583 239 528 189 536C131 545 120 539 127 503Q131 485 120 480Q114 470 131 462Q105 456 120 441Q131 422 103 421Q80 418 96 397L131 343C143 325 129 307 159 260C240 122 464 139 537 264C596 366 559 452 503 496Q436 550 497 628"/>
+ <clipPath id="dial-cut"><circle cx="350" cy="363" r="307"/></clipPath></defs>
+ <circle cx="350" cy="363" r="332" stroke-width="1.6"/><circle cx="350" cy="363" r="310" stroke-width="1.5"/>
+ ${repeat(300,i=>'<path d="M350 36v'+(i%5?7:13)+'" transform="rotate('+(i*1.2)+' 350 363)" stroke="#4f5c6d" opacity=".66"/>')}
+ <circle cx="350" cy="363" r="285" stroke-dasharray="2 4" opacity=".6"/>
+ ${repeat(20,i=>'<path d="M350 54V363" transform="rotate('+i*18+' 350 363)" stroke-dasharray="2 3" opacity=".46"/>')}
+ ${repeat(4,i=>'<g transform="rotate('+i*90+' 350 363)"><path d="M350 14V71" stroke-width="1.5"/><circle cx="350" cy="53" r="7" stroke-width="2"/><circle cx="350" cy="31" r="3" fill="#926d2a"/></g>')}
+ <path d="M148 189Q350 46 552 189" stroke-width="1.5"/>
+ <g clip-path="url(#dial-cut)"><use href="#profile-line" fill="#fafaf8" stroke-width="2.6"/>
+ ${repeat(13,i=>'<use href="#profile-line" transform="translate('+(i*4.5)+' '+(i*3.1)+') scale('+(1-i*.012)+' '+(1-i*.004)+')" stroke="#526883" opacity=".22" stroke-width=".8"/>')}
+ <path d="M169 279Q350 87 531 279M226 277Q350 183 474 277" stroke-dasharray="2 3" opacity=".67"/>
+ <path d="M350 165V673M151 456H538M151 461H538M183 462Q320 475 350 588Q378 478 517 462" stroke-width="1.25"/>
+ ${repeat(17,i=>'<path d="M150 '+(465+i*4)+'Q'+(312-i*4)+' '+(490+i*6)+' 350 '+(596+i*5)+'Q'+(397+i*4)+' '+(490+i*6)+' 507 '+(465+i*4)+'" opacity=".18" stroke="#667995"/>')}
+ <circle cx="350" cy="588" r="4" fill="#fafafa"/><path d="M350 467l-8 14h16Z" fill="#926d2a"/>
+ <path d="M350 184l3 15 13 4-13 3-3 15-3-15-13-3 13-4Z" fill="#926d2a"/></g></svg>
+ ${controls(true)}${controls(false)}</div>
  <div class="model-info"><div aria-live="polite" aria-atomic="true" class="model-copy">${pillarCaption(2)}</div><div class="model-steps"><button type="button" data-step="-1" aria-label="Previous pillar">←</button><button type="button" data-step="1" aria-label="Next pillar">→</button></div></div></section>`
 }
 function homePage(){
@@ -559,8 +575,8 @@ async function click(e){
  if(control){
   const model=control.closest('.haf-model'),buttons=[...model.querySelectorAll('[data-model]')]
   const current=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
-  const next=control.hasAttribute('data-model')?Number(control.dataset.model):(current+Number(control.dataset.step)+buttons.length)%buttons.length
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===next)))
+  const next=control.hasAttribute('data-model')?Number(control.dataset.model):(current+Number(control.dataset.step)+6)%6
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i%6===next)))
   model.querySelector('.model-copy').innerHTML=pillarCaption(next)
   return
  }
