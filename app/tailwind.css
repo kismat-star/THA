@@ -133,7 +133,6 @@
 .public-site .public-journey .public-section>a.action:not(.line) { background:#e2c58b;color:#102640!important;border-color:#e2c58b; }
 .public-site .public-journey .phase-explanations details p { color:#e1e7ed!important; }
 
-
 /* Light public landing page */
 #site.public-home{--body:'Inter Variable',Arial,sans-serif;--editorial-serif:var(--body);--edge:1px solid rgba(0,0,0,.06);font-family:var(--body);background:#fafafa;color:#111827}
 #site.public-site header{position:sticky;top:0;z-index:50;background:rgba(250,250,250,.87);backdrop-filter:blur(12px);border-bottom:1px solid #0000000f}
@@ -295,3 +294,34 @@
 .dial-pillar:is(:hover,:focus-visible)::after,.dial-pillar:is(:hover,:focus-visible)::before{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;background:#102944;content:""}
 .dial-pillar:is(:hover,:focus-visible)::before{bottom:calc(100% + 4px);width:14px;height:8px;clip-path:polygon(0 0,100% 0,50% 100%)}
 .dial-pillar:is(:hover,:focus-visible)::after{content:attr(data-caption);bottom:calc(100% + 11px);width:max-content;max-width:42vw;white-space:normal;padding:9px 13px;border-radius:8px;color:white;font:600 13px/1.35 Inter,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 4px 14px #10294420}
+
+#site #approach:has(.seven){background:white;padding:clamp(58px,7vw,120px) 0}
+#site #approach .seven{display:grid;grid-template-columns:45% 50%;gap:5%;align-items:center;color:#131b2a;container-type:inline-size;font-family:"Inter Variable",Arial,sans-serif}
+#site #approach .seven-label{display:flex;align-items:center;gap:1.6cqw;text-transform:uppercase;letter-spacing:.17em;font-size:clamp(11px,1.29cqw,18px);color:inherit;text-decoration:none}
+.seven-label:before{content:"";width:3.8cqw;height:2px;background:#b49a52}
+#site #approach #phase-title{font:480 6.15cqw/1.06 "Inter Variable",Arial,sans-serif;letter-spacing:-.055em;margin:4cqw 0;color:inherit}
+#site #approach #phase-title em{display:block;font:italic 6.55cqw/1.03 Georgia,serif;color:#455f72;letter-spacing:-.045em}
+#site #approach .seven p{font:400 clamp(15px,1.52cqw,22px)/1.55 "Inter Variable",Arial,sans-serif;color:#40454b;margin:0;max-width:42ch}
+#site #approach .seven-cta{display:inline-flex;align-items:center;gap:.6em;background:#112740;color:white;padding:.8em 1.35em;margin-top:3.5cqw;text-decoration:none;font-size:clamp(15px,1.5cqw,21px);transition:background .25s}
+#site #approach .seven-cta:hover{background:#304e66}
+#site #approach .seven-track{--indent:9cqw;--pin:5.3cqw;--row:clamp(66px,6.8cqw,100px)}
+#site #approach .seven details{position:relative;padding:0;margin:0;border:0;background:none}
+#site #approach .seven details:not(:last-child):before{content:"";position:absolute;top:calc(var(--row)/2);height:100%;left:var(--pin);width:1px;background:#abaeb1;pointer-events:none}
+#site #approach .seven details+details:after{content:"";position:absolute;top:0;left:var(--indent);right:0;height:1px;background:#d2d4d6}
+#site #approach .seven summary{display:flex;position:relative;align-items:center;min-height:var(--row);padding:0 5px 0 var(--indent);cursor:pointer;list-style:none;font:510 clamp(20px,2.1cqw,32px)/1.2 "Inter Variable",Arial,sans-serif;letter-spacing:-.035em;color:inherit}
+.seven summary::-webkit-details-marker{display:none}
+#site #approach .seven summary span{position:absolute;left:0;font-size:.78em;font-weight:380;color:#42464b}
+#site #approach .seven summary:before{content:"";position:absolute;left:var(--pin);transform:translateX(-48%);width:.5em;height:.5em;background:white;border:1px solid #525963;border-radius:50%;box-shadow:0 0 0 5px white}
+#site #approach .seven details[open] summary:before{background:#12253c;border-color:#12253c;box-shadow:0 0 0 3px white,0 0 0 4px #b79b50,0 0 0 8px white}
+#site #approach .seven summary:after{content:"+";margin-left:auto;font-weight:220}
+#site #approach .seven details[open] summary:after{content:"−"}
+#site #approach .seven summary:hover{color:#506b80}
+#site #approach .seven details p{margin:-.9cqw 0 0 var(--indent);padding:0 1em 2.6cqw 0;max-width:none;font-size:clamp(14px,1.32cqw,19px)}
+@media(max-width:760px){
+#site #approach .seven{grid-template-columns:100%;gap:32px}
+#site #approach #phase-title{font-size:min(12cqw,65px);margin:28px 0}
+#site #approach #phase-title em{font-size:min(13cqw,68px)}
+#site #approach .seven-track{--indent:65px;--pin:39px}
+#site #approach .seven details p{padding-bottom:24px}
+#site #approach .seven-cta{margin-top:24px}
+}
