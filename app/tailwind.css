@@ -346,3 +346,24 @@
 .room-sheet strong{display:block;font:1.45em Georgia,serif;margin:5% 0 10%}
 .room-sheet div{margin:3% 0 8%;padding:5%;background:#f5f8fa;border:1px solid #dce3e9;color:#47576a}
 .room-demo figcaption{text-align:center;color:#536477;font-size:12px;margin-top:12px}
+
+#site .haf-byline,#site .haf-start,#site .haf-proposal{border-left:2px solid #bc9951;padding:3px 0 3px 18px;margin:23px 0;color:#475b70;font-size:15px;line-height:1.55}
+#site .haf-byline strong{display:block;color:#112941;font:normal 25px/1.4 Georgia,serif}
+#site .haf-byline small{font-size:14px}
+#site .haf-origin{align-items:center;padding-bottom:clamp(30px,5vw,76px);margin-bottom:clamp(32px,5vw,76px);border-bottom:1px solid #ced6dc}
+#site .haf-origin h2{font:italic clamp(30px,3.2vw,46px)/1.13 Georgia,serif;color:#365368;letter-spacing:-.035em;margin:0;max-width:23ch}
+#site .haf-paper{background:#f5f7f8;color:#102640}
+#site .haf-paper h2{font-size:clamp(34px,4.5vw,64px);letter-spacing:-.045em;line-height:1.06;margin:18px 0 32px}
+#site .haf-paper h2 em{font-family:Georgia,serif;color:#496176;font-weight:400}
+#site :is(.haf-origin,.haf-paper,.haf-grid,.haf-proposal,.haf-start) p{font-size:16px;line-height:1.7;color:#405367;margin:10px 0;max-width:56ch}
+#site :is(.haf-paper,.haf-grid,.haf-proposal,.haf-start) h3{font-size:clamp(21px,2vw,29px);color:#102640;letter-spacing:-.035em;font-weight:550;line-height:1.24;margin:12px 0}
+#site .haf-grid article{border-top:1px solid #b99a58;padding:22px 0}
+#site .haf-kicker,#site .haf-grid small,#site .haf-sheet small,#site .haf-cert small{font:600 12px/1.55 "Inter Variable",Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:#795d27}
+#site .haf-sheet,#site .haf-cert div{padding:clamp(24px,4vw,52px);background:white;border:1px solid #d6dce2;border-top:3px solid #b69652}
+#site .haf-sheet p{border-bottom:1px dashed #a8b6c0;padding-bottom:15px;margin-bottom:22px;font:italic 19px/1.55 Georgia,serif}
+#site .haf-cert summary{cursor:pointer;padding:20px 0;border-top:1px solid #ccd5de;color:#122944;font-weight:550}
+#site .haf-cert div{max-width:640px;margin:20px auto;text-align:center;outline:1px solid #cfb885;outline-offset:-12px}
+#site .haf-cert h3{font:normal clamp(28px,3vw,40px) Georgia,serif}
+#site .haf-proposal strong{color:#775920;font-size:14px}
+#site .pillar-detail-grid details{scroll-margin-top:120px}
+#site .haf-start a{margin:12px 0}
