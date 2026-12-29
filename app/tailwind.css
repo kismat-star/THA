@@ -325,3 +325,24 @@
 #site #approach .seven details p{padding-bottom:24px}
 #site #approach .seven-cta{margin-top:24px}
 }
+
+#site .programme-showcase .section-heading:has(>div:only-child){display:block}
+#site.public-home .programme-showcase h2 em,#site.public-home .consultation-copy h2 em{font-family:Georgia,serif;font-weight:400;color:#455f72;font-style:italic}
+#site .consultation-copy p{max-width:42ch;margin:22px 0;line-height:1.65;color:#465569}
+#site .room-demo{margin:0;min-width:0;container-type:inline-size;color:#142a42}
+.room-frame{font:500 clamp(10px,2.12cqw,14px)/1.45 "Inter Variable",Arial,sans-serif;background:#f1f4f7;border:1px solid #dae1e7;border-radius:14px;overflow:hidden}
+.room-bar,.room-tools{display:flex;align-items:center;justify-content:space-between}
+.room-bar{background:#fff;padding:3% 4%;font-size:1.18em}
+.room-bar span{color:#26705f;font-size:.86em}
+.room-columns{display:grid;grid-template-columns:46% 51%;gap:3%;padding:4%}
+.room-film{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#162b43;color:white;border-radius:9px;height:34cqw;min-height:112px}
+.room-film b,.room-film span{display:grid;place-items:center;background:#36516c}
+.room-film b{border-radius:50%;width:10cqw;height:10cqw;font-size:1.6em}
+.room-film span{position:absolute;bottom:5%;right:4%;padding:4% 8%;border-radius:4px;font-size:.8em}
+.room-tools{margin:6% 0;font-size:.9em}
+.room-tools span{background:white;padding:4% 5%;border-radius:4px}
+.room-tools span:last-child{background:#983742;color:white}
+.room-sheet{padding:8%;background:white;border-top:3px solid #b49a52}
+.room-sheet strong{display:block;font:1.45em Georgia,serif;margin:5% 0 10%}
+.room-sheet div{margin:3% 0 8%;padding:5%;background:#f5f8fa;border:1px solid #dce3e9;color:#47576a}
+.room-demo figcaption{text-align:center;color:#536477;font-size:12px;margin-top:12px}
