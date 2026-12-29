@@ -191,3 +191,28 @@
 .arch-view img{aspect-ratio:1.45}
 #site.public-site .architecture-actions .journey-trigger{padding-inline:10px}
 }
+
+/* Interactive architectural profile */
+#site.public-home .light-intro{padding-block:clamp(38px,5vw,78px);grid-template-columns:1.44fr 1fr;gap:4%}
+.haf-model{width:100%;max-width:510px;justify-self:center;min-width:0}
+.model-art{position:relative;aspect-ratio:460/350}
+.model-art>svg{display:block;width:100%;height:100%}
+.model-columns{position:absolute;left:26.09%;top:26%;width:50%;height:33.43%;display:flex}
+#site .haf-model button{appearance:none;margin:0;padding:0;background:none;border:0;min-width:0;min-height:0;cursor:pointer;box-shadow:none;display:grid;place-items:center;transition:background .2s,color .2s}
+#site .model-columns button{width:16.6667%;height:100%;color:var(--tone);border-radius:2px;position:relative}
+.model-columns button svg{width:100%;height:100%;display:block;transition:transform .25s,filter .25s;animation:haf-enter .45s var(--delay) backwards}
+.model-columns button:is(:hover,:focus-visible) svg{transform:translateY(-4px);filter:saturate(1.35)}
+.model-columns button[aria-pressed=true] svg{filter:saturate(1.3) drop-shadow(0 2px 3px #10264025)}
+.model-columns button[aria-pressed=true]:after{content:'';position:absolute;bottom:-16%;border-bottom:7px solid #102640;border-inline:6px solid transparent}
+@keyframes haf-enter{from{opacity:0;transform:translateY(7px)}}
+.model-info{position:relative;border-top:1px solid #d5dce3;padding:16px 2px 0;min-height:163px}
+.model-copy small{font:650 10px/1.5 var(--body);letter-spacing:.15em;color:#576878}
+#site .model-copy h3{font:650 clamp(19px,1.65vw,24px)/1.25 var(--body);letter-spacing:-.03em;color:#102640;margin:5px 82px 0 0}
+#site.public-home .light-intro .model-copy p{font:400 14px/1.55 var(--body);margin:9px 0;max-width:50ch}
+.model-link,.model-status{font:600 13px/1.5 var(--body);color:#102640}
+.model-link:hover{text-decoration:underline}
+.model-status{color:#627181;font-weight:450}
+.model-steps{position:absolute;right:0;top:20px;display:flex;gap:6px}
+#site .model-steps button{width:36px;height:36px;border-radius:50%;border:1px solid #cad2da;color:#102640;font:20px Arial}
+#site .model-steps button:hover{background:#102640;color:white}
+@media(max-width:900px){#site.public-home .light-intro{grid-template-columns:1fr;gap:26px}.haf-model{max-width:440px}.model-info{min-height:175px}}

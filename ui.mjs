@@ -299,8 +299,35 @@ function programmeTiles(){
  const marks={parent:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',work:'M2 12h5l3-9 4 18 3-9h5',study:'M2 9l10-5 10 5-10 5Z M6 11v6q6 5 12 0v-6 M22 9v7'}
  return '<div class="paths tw-grid tw-gap-5">'+state.settings.courses.map(c=>'<a class="path-tile tw-flex tw-flex-col tw-items-start tw-transition-all tw-duration-300" href="#journey/'+c.id+'"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+marks[c.id]+'"/></svg><h3>'+escape(c.name)+'</h3><p>'+escape(publicProgrammes[c.id][3])+'</p><span>Explore programme ↗</span></a>').join('')+'</div>'
 }
+const pillarNotes=[
+ 'Notice recurring thoughts and habits, and explore what keeps them going.',
+ 'Explore how expectations and communication shape close relationships.',
+ 'Understand your child’s habits, behaviour and emotional needs.',
+ 'Navigate changing roles and responsibilities across family life.',
+ 'Find ways to handle the pressures of clinical and academic work.',
+ 'Work through exam pressure, procrastination and research demands.'
+]
+function pillarCaption(i){
+ const [name,,,,id]=pillarData[i]
+ return '<div><small>PILLAR 0'+(i+1)+' / 06</small><h3>'+escape(name)+'</h3><p>'+escape(pillarNotes[i])+'</p>'+(id?link('journey/'+id,'Explore programme','model-link'):'<span class="model-status">Framework only</span>')+'</div>'
+}
+function headModel(){
+ return `<section class="haf-model" aria-label="Explore the six pillars"><div class="model-art">
+ <svg aria-hidden="true" viewBox="0 0 460 350" fill="none" stroke="#102640" stroke-linecap="round" stroke-linejoin="round">
+ <defs><pattern id="draft-grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" stroke="#294b70" stroke-opacity=".09"/></pattern></defs>
+ <rect x="23" y="12" width="414" height="322" fill="url(#draft-grid)" stroke="none"/>
+ <g stroke="#94a4b3" stroke-width=".8"><circle cx="235" cy="161" r="145" stroke-dasharray="3 5"/><path d="M25 85H435M25 211H435M235 4V323" opacity=".6"/><path d="M40 79v12m-6-6h12m369 120v12m-6-6h12M367 35h12m-6-6v12M73 292h12m-6-6v12"/></g>
+ <path d="M164 333C181 301 174 282 152 282L120 286Q97 288 99 264L101 249Q101 243 91 240Q85 236 94 228Q80 224 87 215L92 206Q94 201 82 199L67 196Q57 193 65 183L93 148C103 134 94 114 111 85C138 37 187 18 243 18C327 18 391 74 391 148C391 192 367 221 346 247C321 278 324 309 344 333" stroke-width="3.5" fill="#fafafa" fill-opacity=".85"/>
+ <path d="M120 86Q235 8 350 86ZM138 80Q235 24 332 80Z" fill="#f2eee5" stroke-width="1.6" fill-rule="evenodd"/>
+ <path d="M117 86H353V91H117ZM116 208H354V214H116ZM109 214H361V218H109Z" fill="#e6e9ec" stroke-width="1.3"/>
+ <path d="M164 219C211 235 236 265 246 309C253 265 274 238 307 219" stroke-width="2"/>
+ <circle cx="235" cy="65" r="5" fill="#c2a15c" stroke="none"/>
+ </svg>
+ <div class="model-columns" role="group" aria-label="Select a pillar">${pillarData.map(([name],i)=>`<button type="button" data-model="${i}" aria-label="Pillar ${i+1}, ${name}" aria-pressed="${i===2}" style="--tone:${['#3668a3','#9366a6','#e6bc35','#e69c75','#92af51','#637589'][i]};--delay:${i*65}ms"><svg viewBox="0 0 36 116" aria-hidden="true" fill="currentColor" stroke="#152e49" stroke-width=".9" stroke-linejoin="round"><path d="M2 1H34V6H2ZM4 6H32L28 12H8ZM7 12H29V16H7ZM9 16H27L29 100H7ZM6 100H30V104H6ZM8 104H28L33 110H3ZM1 110H35V115H1Z"/><path d="M12 18L11 98M18 18V98M24 18L25 98" stroke="#fff" stroke-opacity=".52" stroke-width="2.2"/><path d="M14 18L13 98M20 18V98M26 18L27 98" stroke-opacity=".32"/></svg></button>`).join('')}</div></div>
+ <div class="model-info"><div aria-live="polite" aria-atomic="true" class="model-copy">${pillarCaption(2)}</div><div class="model-steps"><button type="button" data-step="-1" aria-label="Previous pillar">←</button><button type="button" data-step="1" aria-label="Next pillar">→</button></div></div></section>`
+}
 function homePage(){
- return '<section class="wrap light-intro tw-grid tw-items-center"><div class="tw-min-w-0"><span class="practice-badge">The Human Architecture Framework™</span><h1>Reshaping thinking.<br>Building lasting change.</h1><p>Personal guidance for parents, healthcare professionals and postgraduate scholars through a seven-phase consulting journey.</p><div class="intro-links tw-flex tw-flex-wrap tw-gap-3">'+link('programmes','Explore programmes')+link('framework','About the framework','ghost-link')+'</div></div><figure class="arch-view tw-relative"><img src="'+architecturePhoto()+'" width="1000" height="1250" alt="Sunlight crossing a colonnade of stone arches" fetchpriority="high"></figure></section>'+
+ return '<section class="wrap light-intro tw-grid tw-items-center"><div class="tw-min-w-0"><span class="practice-badge">The Human Architecture Framework™</span><h1>Reshaping thinking.<br>Building lasting change.</h1><p>Personal guidance for parents, healthcare professionals and postgraduate scholars through a seven-phase consulting journey.</p><div class="intro-links tw-flex tw-flex-wrap tw-gap-3">'+link('programmes','Explore programmes')+link('framework','About the framework','ghost-link')+'</div></div>'+headModel()+'</section>'+
  '<div class="wrap hero-facts tw-grid tw-grid-cols-2 md:tw-grid-cols-4"><div><b>6</b><span>Foundational pillars</span></div><div><b>7</b><span>Guided phases</span></div><div><b>90</b><span>Day core journey</span></div><div><b>3</b><span>Consulting programmes</span></div></div>'+
  '<section class="programme-showcase" id="programmes"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('Explore your journey')+'<h2>Find your<br><em>starting point.</em></h2></div><div>'+p('Three specialised consulting journeys designed for parents, healthcare professionals and postgraduate scholars.')+link('programmes','See all programmes','line')+'</div></div>'+programmeTiles()+'</div></section>'+
  '<section class="framework-showcase"><div class="wrap public-section" id="framework"><div class="section-heading tw-min-w-0"><div>'+label('The framework')+'<h2>Six pillars.<br><em>One architectural philosophy.</em></h2></div><div>'+p(escape(website.home[8]))+p('Recognise what already works, strengthen what supports you and thoughtfully reshape what may need attention.')+link('framework','Explore all six pillars','line')+'</div></div>'+pillarDisplay(false)+'</div></section>'+
@@ -522,6 +549,15 @@ async function retrieve(key){
  return Uint8Array.from(atob(result.pdf),c=>c.charCodeAt(0))
 }
 async function click(e){
+ const control=e.target.closest('.haf-model button')
+ if(control){
+  const model=control.closest('.haf-model'),buttons=[...model.querySelectorAll('[data-model]')]
+  const current=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+  const next=control.hasAttribute('data-model')?Number(control.dataset.model):(current+Number(control.dataset.step)+buttons.length)%buttons.length
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===next)))
+  model.querySelector('.model-copy').innerHTML=pillarCaption(next)
+  return
+ }
  const t=e.target.closest('button')
  if(t?.dataset.action==='finishInstant'&&!confirm('End this instant session for both participants and invalidate the link?'))return
  if(t?.dataset.invite){
