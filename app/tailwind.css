@@ -445,3 +445,22 @@
  #site.public-site .architecture-nav>.menu{display:none}
 }
 @media(max-width:900px){#site.public-site header:has(.architecture-nav)::after{height:2px}}
+
+#site .pr-page{grid-template-columns: .95fr 1fr;gap:7%;padding-block:clamp(35px,6vw,96px)}
+#site .pr-page h1{font:520 clamp(38px,4.3vw,74px)/1.07 "Inter Variable",Arial,sans-serif;letter-spacing:-.05em;margin:20px 0 30px;color:#112943}
+#site .pr-page h1 em{font:italic 1.06em Georgia,serif;color:#49677c;letter-spacing:-.04em}
+#site .pr-page p{font:400 16px/1.65 "Inter Variable",Arial,sans-serif;color:#485868;margin:0 0 18px}
+#site .pr-page strong{display:block;border-left:2px solid #c5a459;padding:6px 16px;color:#176054;font-size:15px}
+#site .pr-panel{background:#fff;border:1px solid #d9e0e6;border-top:3px solid #ba9751;padding:clamp(19px,3vw,45px);min-width:0}
+#site .pr-panel form{display:grid;gap:17px;margin:0}
+#site .pr-panel label{margin:0;color:#132e46;font-size:14px}
+#site .pr-panel :is(input:not([type=checkbox]),select){width:100%;min-width:0;max-width:100%;font-size:16px;background:#fafbfc;border:1px solid #c3d0da;padding:11px;border-radius:6px;margin-top:6px}
+#site .pr-panel form>*{min-width:0}
+#site .pr-panel form p{font-size:14px;margin:0}
+#site .pr-panel p a{text-decoration:underline}
+#site .pr-panel b{font-size:32px;color:#176054}
+#site .pr-panel h2{font-size:32px;margin:18px 0}
+#site .pr-panel .action,#site .programme-next .action{white-space:normal;line-height:1.4;max-width:100%;background:#102640;color:white}
+#site .public-journey .programme-next :is(h3,strong,.haf-kicker){color:#f5dfa8}
+#site .public-journey .programme-next .action{background:#f1d89f;color:#102640}
+@media(max-width:800px){#site .pr-page{grid-template-columns:minmax(0,1fr);gap:26px}}

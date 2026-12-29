@@ -108,7 +108,7 @@ function dashboard(tab,filter){
  let html=''
  if(tab==='profile')html=accountProfile()
  else if(tab==='programmes')html=heading('Programme management')+p('90-day core programme: Phase 1 is 90 minutes; Phases 2–6 are 75 minutes for parenting or 50 minutes for professional and scholar. Phase 7 is a 30-minute integration call four weeks later.')+form('programmeSettings',s.courses.map(c=>heading(escape(c.name))+input(c.id+'Price','Future programme fee (USD)','number',c.price,'min="0" max="1000000"')+area(c.id+'Focus','Public description',c.focus,1000)+area(c.id+'Structure','Programme details',c.structure,1600)).join(''),'Save programmes')
- else if(tab==='notifications')html=heading('Website enquiries')+((state.contactEnquiries||[]).length?state.contactEnquiries.map(e=>'<article class="simple-session">'+heading(escape(e.name)+' · '+escape(e.nature))+p(escape(e.email)+' · '+escape(e.country))+p(escape(e.message))+(e.resolved?p('Resolved'):btn('resolveContact','Mark resolved',e.id,'plain'))+'</article>').join(''):p('No general enquiries.'))+'<hr>'+heading('Recent activity')+((state.audit||[]).length?state.audit.slice(0,30).map(a=>'<div class="row"><span>'+escape(a.event)+' &middot; '+escape(a.by)+'</span><small>'+displayDate(a.at,zone)+'</small></div>').join(''):p('No recent activity.'))
+ else if(tab==='notifications')html=heading('Website enquiries')+((state.contactEnquiries||[]).length?state.contactEnquiries.map(e=>'<article class="simple-session">'+heading(escape(e.name)+' · '+escape(e.nature))+p(escape(e.email)+' · '+escape(e.country))+p(escape(e.message))+(e.delivery?p(escape(e.delivery)):'')+(e.resolved?p('Resolved'):btn('resolveContact','Mark resolved',e.id,'plain'))+'</article>').join(''):p('No general enquiries.'))+'<hr>'+heading('Recent activity')+((state.audit||[]).length?state.audit.slice(0,30).map(a=>'<div class="row"><span>'+escape(a.event)+' &middot; '+escape(a.by)+'</span><small>'+displayDate(a.at,zone)+'</small></div>').join(''):p('No recent activity.'))
  else if(tab==='settings')html=heading('Account & integrations')+p((state.demoLogin?'Public test demo. Shared test credentials are not secure. Use fictional client information only.':'Private staging.')+' Email, signatures and payments are disabled for the current simplified consultation flow.')+p('Video consultations and interactive toolkits use the built-in room.')+link('admin/profile','Manage your profile','line')+link('admin/edit','Website management','line')+link('admin/calendar','Availability','line')
  else if(panels.extraTab(tab))html=panels.extraTab(tab)
  else if(tab==='edit')html=panels.profile()+form('settings',area('intro','Homepage introduction',s.intro,1600)+'<input type="hidden" name="hero" value="'+escape(s.hero)+'">'+area('bio','Founder biography',s.bio,1600)+area('framework','About the framework',s.framework,1600)+input('phone','WhatsApp number with country code','tel',s.phone,'data-optional')+area('caseNote','Approved case insight (leave blank to hide)',s.caseNote,1600,true)+s.courses.map(c=>heading(c.name)+input(c.id+'Price','USD · future proposals','number',c.price,'min="0" max="1000000"')+area(c.id+'Focus','Public introduction',c.focus,1000)+area(c.id+'Structure','Private proposal and inclusions',c.structure,1600)).join(''),'Save website changes')
@@ -377,8 +377,20 @@ function toolkitStory(){
  <div class="haf-sheet"><small>Illustrative exercise · 01 / Observe</small><h3>What happened today?</h3><p>I put off writing because I wanted the first draft to be perfect.</p><h3>What could you try tomorrow?</h3><p>Start with ten minutes of rough notes before editing.</p></div></div></section>
  <section class="wrap public-section haf-grid tw-grid md:tw-grid-cols-2 tw-gap-8"><article><small>01</small><h3>Your guide</h3><p>Asks questions, explains the tools and helps you adapt them to your circumstances.</p></article><article><small>02</small><h3>Your role</h3><p>Bring real situations, practise between sessions and share what worked and what felt difficult.</p></article></section>`
 }
+function requestScreen(key,receipt=false){
+ const courses=state.settings.courses
+ const selected=courses.find(c=>c.id===key)
+ const demo=offline||state.staging
+ const title=receipt?'Thank you for your interest':'Begin your journey'
+ const intro=receipt?'Your journey begins with <em>understanding.</em>':'Your chosen direction.<br><em>Your first step.</em>'
+ const info=receipt?'We received your request for '+escape(selected?.name||'programme information')+'.':'Share a few details to request your private programme proposal. No account is needed.'
+ const status=demo?'Test request saved. Email delivery is disabled on this staging site.':state.proposalDelivery==='accepted'?'Your proposal is on its way to the email address you provided.':state.proposalDelivery==='queued'?'Your proposal is queued for email delivery.':'Your request is saved for follow-up by the founder. No automatic email was sent.'
+ const fields=select('course','Preferred consulting journey',[['','Select your programme'],...courses.map(c=>[c.id,c.name+' Consulting · Pillar '+c.pillar])],key)+input('name','Full name','text','','autocomplete="name" maxlength="100"')+input('email','Email address','email','','autocomplete="email" maxlength="180"')+input('country','Country of residence','text','','list="haf-countries" autocomplete="country-name" maxlength="90"')+countryList()+
+ '<p>We use your details to respond to this enquiry, provide programme information and follow up. <a href="#privacy" target="_blank" rel="noopener">Privacy Policy ↗</a></p>'+consent('I have read the Privacy Policy and agree to the use of my information for this enquiry.')
+ return '<section class="wrap pr-page tw-grid tw-items-start"><div>'+label(title)+'<h1>'+intro+'</h1>'+p(info)+p('Your proposal covers the programme structure, guided sessions, inclusions, investment and enrolment options.')+'<strong>Complimentary request · No payment or enrolment commitment required.</strong></div><div class="pr-panel">'+(receipt?'<div role="status"><b aria-hidden="true">✓</b><h2>Request received</h2>'+p(status)+link('home','Return to Home')+'</div>':(demo?p('Staging preview · Use fictional details only. No email will be sent.'):'')+form('proposalRequest',fields,'Request Private Programme Proposal'))+'</div></section>'
+}
 function proposalBrief(){
- return `<div class="haf-proposal"><div class="haf-kicker">Private programme proposal</div><h3>Review the details before you decide.</h3><p>Choose a programme and sign in to your private portal to review the sessions, toolkit, fees and enrolment options.</p><strong>Complimentary request · No commitment to enrol</strong></div>`
+ return `<div class="haf-proposal"><div class="haf-kicker">Take the first step</div><h3>Discover what your chosen journey offers.</h3><p>Choose a programme and share a few details. Review the structure, personalised sessions, inclusions, investment and enrolment options in your private proposal before you decide.</p><strong>Complimentary request · No commitment to enrol</strong></div>`
 }
 function frameworkJournal(f){
  const prose=(a,b)=>f.slice(a,b).map(t=>p(escape(t))).join('')
@@ -435,11 +447,11 @@ function approachPage(){
 }
 function programmeDetail(c){
  const copy=publicProgrammes[c.id]
- return '<section class="wrap public-section programme-detail"><div class="programme-detail-copy">'+label('Pillar 0'+c.pillar)+'<h1>'+escape(c.name)+'<br><em>Consulting.</em></h1><p class="detail-subtitle">'+escape(copy[2])+'</p>'+p(escape(copy[3]))+link('book/'+c.id,'Request Programme Details')+'</div><div class="programme-detail-graphic tw-relative tw-overflow-hidden">'+columnDrawing(c.pillar-1,true)+'<p>'+escape(copy[1])+'</p></div></section><section class="wrap public-section programme-detail-body"><div>'+label('Your guided experience')+'<h2>Understanding.<br><em>Practical application.</em></h2></div><div>'+clientCopy(copy.slice(4,-1))+proposalBrief()+link('book/'+c.id,'Request Programme Details')+'</div></section><section class="public-journey"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('The Human Architecture Journey™')+'<h2>Seven phases.<br><em>Personally guided.</em></h2></div><div>'+p('Six private sessions over 90 days, concluding with an integration call four weeks later.')+'</div></div>'+phaseDisplay()+'</div></section>'
+ return '<section class="wrap public-section programme-detail"><div class="programme-detail-copy">'+label('Pillar 0'+c.pillar)+'<h1>'+escape(c.name)+'<br><em>Consulting.</em></h1><p class="detail-subtitle">'+escape(copy[2])+'</p>'+p(escape(copy[3]))+link('request/'+c.id,'Request Programme Details')+'</div><div class="programme-detail-graphic tw-relative tw-overflow-hidden">'+columnDrawing(c.pillar-1,true)+'<p>'+escape(copy[1])+'</p></div></section><section class="wrap public-section programme-detail-body"><div>'+label('Your guided experience')+'<h2>Understanding.<br><em>Practical application.</em></h2></div><div>'+clientCopy(copy.slice(4,-1))+proposalBrief()+link('request/'+c.id,'Request Programme Details')+'</div></section><section class="public-journey"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('The Human Architecture Journey™')+'<h2>Seven phases.<br><em>Personally guided.</em></h2></div><div>'+p('Six private sessions over 90 days, concluding with an integration call four weeks later.')+'</div></div>'+phaseDisplay()+'</div></section>'
 }
 function programmePage(){
- return '<section class="wrap public-section programme-head"><div class="section-heading tw-min-w-0"><div>'+label('Explore your journey')+'<h1>Your architecture.<br><em>Your direction.</em></h1></div><div>'+p(escape(website.programmes[2]))+p(escape(website.programmes[3]))+'</div></div>'+publicProgrammeCards()+'<div class="programmes-language"><strong>Available languages</strong><span>English · Hindi · Gujarati</span><small>Written programme resources are provided in English.</small></div></section>'+
- '<section class="public-journey"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('One architectural approach')+'<h2>Three journeys.<br><em>Seven guided phases.</em></h2></div><div>'+p(escape(website.programmes[4]))+link('framework','Explore the framework','line')+'</div></div>'+phaseDisplay()+'<div class="programme-next">'+proposalBrief()+link('resume','Your Journey')+'</div></div></section>'
+ return '<section class="wrap public-section programme-head"><div class="section-heading tw-min-w-0"><div>'+label('Explore your journey')+'<h1>Your architecture.<br><em>Your direction.<br>Your journey.</em></h1></div><div>'+p(escape(website.programmes[2]))+p(escape(website.programmes[3]))+'</div></div>'+publicProgrammeCards()+'<div class="programmes-language"><strong>Available languages</strong><span>English · Hindi · Gujarati</span><small>Written programme resources are provided in English.</small></div></section>'+
+ '<section class="public-journey"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('One architectural approach')+'<h2>Three journeys.<br><em>Seven guided phases.</em></h2></div><div>'+p(escape(website.programmes[4]))+link('framework','Explore the framework','line')+'</div></div>'+phaseDisplay()+'<div class="programme-next">'+proposalBrief()+link('request','Select Your Pillar & Request Programme Details')+'</div></div></section>'
 }
 
  function journeyAccess(){
@@ -468,7 +480,7 @@ function programmePage(){
   $('header').innerHTML='<div class="wrap bar architecture-nav"><a class="logo" href="#home"><img src="/THA-Clean-Pillars.png" alt="The Human Architecture Framework, home"></a><nav aria-label="Main" class="architecture-links tw-items-center">'+nav+'</nav><div class="architecture-actions">'+journeyAccess()+'</div><details class="menu"><summary aria-label="Navigation menu"><i></i><i></i></summary><nav aria-label="Mobile">'+nav+'</nav></details></div>'
  }
  const main=$('main');main.dataset.route=route
- const pages={framework:'Framework',programmes:'Explore your journey',founder:'Meet the founder',approach:'Approach',contact:'Contact',resume:'My Journey',admin:'Founder workspace'}
+ const pages={request:'Programme enquiry',framework:'Framework',programmes:'Explore your journey',founder:'Meet the founder',approach:'Approach',contact:'Contact',resume:'My Journey',admin:'Founder workspace'}
  document.title=(c?.name||pages[route]||'Home')+' | The Human Architecture Framework™'
  $('.intro h1').innerHTML='Reshaping Thinking.<br><em>Building Lasting Change.</em>';$('.intro p').textContent=website.home[5];$('.intro p').insertAdjacentHTML('afterend',p('A signature guided experience with Prof. Dr. Bhumi Sarvaiya · Global Human Transformation Strategist')+p('Original hand-drawn illustrations are used in the private guided workbooks.'))
  $('#founder p').textContent=website.founder[6]||s.bio
@@ -499,9 +511,10 @@ function programmePage(){
  }
  if(!route||route==='home')main.innerHTML=homePage()
  else if(compact()&&['resume','portal','book','proposal','return'].includes(route))main.innerHTML=route==='portal'&&state.clientEmail&&!state.admin?portalPage(key):compactJourney(c?.id,route==='resume'?key:undefined)
- else if(compact()&&route==='journey'&&c)main.innerHTML=programmeDetail(c)
+ else if(route==='journey'&&c)main.innerHTML=programmeDetail(c)
  else if(compact()&&route==='finder')main.innerHTML=sub('Find a programme','Choose your programme',p('Choose the situation you most want to work on.'),choices)
  else if(route==='framework')main.innerHTML=frameworkPage()
+ else if(route==='request')main.innerHTML=requestScreen(key)
  else if(route==='programmes')main.innerHTML=programmePage()
  else if(route==='founder')main.innerHTML=founderPage()
  else if(compact()&&route==='approach')main.innerHTML=approachPage()
@@ -598,6 +611,11 @@ async function run(act='view',data={}){
  if(act==='clientLogin'||act==='simpleBook'&&!state.admin)history.replaceState(null,'','#resume')
  if(act==='simpleBook'&&state.admin&&data.slot==='now')history.replaceState(null,'','#room/'+id+'/founder')
  if(act==='clarityEnquiry')flash='Your Clarity Call request was recorded. No payment was taken.'
+ if(act==='proposalRequest'&&location.hash.startsWith('#request')){
+  $('main').innerHTML=requestScreen(data.course,true)
+  window.scrollTo(0,0)
+  return
+ }
  if(act==='contactEnquiry')flash='Your demo enquiry was received. Email delivery is not enabled.'
  if(act==='nextPhase')flash='Next phase released.'
  if(act==='issueCertificate')flash='Completion certificate issued. The founder can print it and send it manually.'

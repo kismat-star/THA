@@ -12,6 +12,17 @@ await admin('login',{email:'admin@tha.com',password:'wrong'},400)
 await admin('login',{email:'sample@example.org',password:'123'},400)
 assert.equal((await other('view')).demoLogin,true)
 assert((await admin('login',{email:'admin@tha.com',password:'123'})).admin)
+const proposalData={name:'Test Visitor',email:'visitor@example.org',country:'India',course:'parent',consent:true}
+await other('proposalRequest',{...proposalData,consent:false},400)
+await other('proposalRequest',{...proposalData,course:'unknown'},400)
+for(const course of ['parent','work','study']){
+ const result=await other('proposalRequest',{...proposalData,course})
+ assert.equal(result.proposalDelivery,'manual')
+ assert.equal(result.contactEnquiries,undefined)
+ assert.equal(result.records.length,0)
+ assert.equal((await admin('view')).contactEnquiries[0].course,course)
+}
+await other('proposalRequest',proposalData,400)
 await client('clientCode',{email:'sample@example.org'})
 await client('clientLogin',{email:'sample@example.org',otp:'999'},400)
 assert.equal((await client('clientLogin',{email:'sample@example.org',otp:'123'})).clientEmail,'sample@example.org')
