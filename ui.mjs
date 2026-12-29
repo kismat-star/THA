@@ -576,6 +576,11 @@ async function click(e){
   const model=control.closest('.haf-model'),buttons=[...model.querySelectorAll('[data-model]')]
   const current=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')
   const next=control.hasAttribute('data-model')?Number(control.dataset.model):(current+Number(control.dataset.step)+6)%6
+  if(control.classList.contains('dial-pillar')){
+   const programme=pillarData[next][4]
+   location.hash=programme?'journey/'+programme:'programmes'
+   return
+  }
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i%6===next)))
   model.querySelector('.model-copy').innerHTML=pillarCaption(next)
   return
