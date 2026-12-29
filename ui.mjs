@@ -317,7 +317,7 @@ function headModel(){
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
  const controls=(numbers)=>pillarData.map(([name],i)=>{
   const [x,y]=numbers?coords[i]:[196+i*62,364]
-  return `<button type="button" class="${numbers?'dial-number':'dial-pillar'}" data-model="${i}" aria-label="${numbers?'Select':'Explore'} pillar ${i+1}, ${name}" aria-pressed="${i===2}" style="left:${x/7}%;top:${y/7.2}%;--tone:${tones[i]}">${numbers?'0'+(i+1):`<svg aria-hidden="true" viewBox="0 0 60 180" stroke="#273951" stroke-opacity=".68" stroke-width="1.1" fill="currentColor" stroke-linejoin="round">
+  return `<button type="button" class="${numbers?'dial-number':'dial-pillar'}" data-caption="${name}" data-model="${i}" aria-label="${numbers?'Select':'Explore'} pillar ${i+1}, ${name}" aria-pressed="${i===2}" style="left:${x/7}%;top:${y/7.2}%;--tone:${tones[i]}">${numbers?'0'+(i+1):`<svg aria-hidden="true" viewBox="0 0 60 180" stroke="#273951" stroke-opacity=".68" stroke-width="1.1" fill="currentColor" stroke-linejoin="round">
  <path id="shaft${i}" d="M4 3H56V9H4ZM7 9H53L48 16H12ZM12 16H48V20H12ZM15 20H45V25H15ZM16 25H44L46 151H14ZM12 151H48V156H12ZM9 156H51L54 163H6ZM6 163H54V169H6ZM3 169H57V177H3Z"/>
  <use href="#shaft${i}" fill="url(#dial-light)" stroke="none"/>
  ${repeat(5,k=>'<path d="M'+(19+5.5*k)+' 29v118" stroke="#fff" stroke-opacity=".78" stroke-width="2.2"/><path d="M'+(20.6+5.5*k)+' 29v118" stroke-opacity=".42"/>')}

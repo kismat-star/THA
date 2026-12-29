@@ -289,3 +289,9 @@
 #site .atlas .model-steps button:hover{background:#102640;color:white}
 @media(max-width:900px){.atlas .dial{width:min(100%,490px);min-width:0}#site .haf-model.atlas{max-width:510px}}
 @media(max-width:500px){#site .atlas .model-steps{top:3px}#site .atlas .model-info{min-height:185px}}
+
+#site .atlas .dial .dial-pillar:is(:hover,:focus-visible){z-index:5;filter:none;overflow:visible}
+.dial-pillar:is(:hover,:focus-visible) svg{filter:drop-shadow(0 0 6px #ffc93795)}
+.dial-pillar:is(:hover,:focus-visible)::after,.dial-pillar:is(:hover,:focus-visible)::before{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;background:#102944;content:""}
+.dial-pillar:is(:hover,:focus-visible)::before{bottom:calc(100% + 4px);width:14px;height:8px;clip-path:polygon(0 0,100% 0,50% 100%)}
+.dial-pillar:is(:hover,:focus-visible)::after{content:attr(data-caption);bottom:calc(100% + 11px);width:max-content;max-width:42vw;white-space:normal;padding:9px 13px;border-radius:8px;color:white;font:600 13px/1.35 Inter,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 4px 14px #10294420}
