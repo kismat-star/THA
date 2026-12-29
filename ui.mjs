@@ -380,11 +380,40 @@ function toolkitStory(){
 function proposalBrief(){
  return `<div class="haf-proposal"><div class="haf-kicker">Private programme proposal</div><h3>Review the details before you decide.</h3><p>Choose a programme and sign in to your private portal to review the sessions, toolkit, fees and enrolment options.</p><strong>Complimentary request · No commitment to enrol</strong></div>`
 }
+function frameworkJournal(f){
+ const prose=(a,b)=>f.slice(a,b).map(t=>p(escape(t))).join('')
+ const routes=['parent','work','study']
+ const stair=Array.from({length:7},(_,i)=>{
+  const x=39+i*29,y=345-i*28
+  return `<path d="M${x} ${y}l54 -20h29l-54 20z" fill="#f6e6c3" stroke="#c6a15f"/><path d="M${x} ${y}h29v28h-29z" fill="#264461"/><path d="M${x+29} ${y}l54 -20v28l-54 20z" fill="#102b46"/>`
+ }).join('')
+ const art=`<svg class="folio-art" viewBox="0 0 400 410" aria-hidden="true" fill="none" stroke="#a8bfd1" stroke-width=".85">
+ <defs><pattern id="folioGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#aec6d7" opacity=".14"/></pattern></defs>
+ <path fill="url(#folioGrid)" stroke="none" d="M0 0h400v410H0z"/>
+ <path stroke-dasharray="3 5" d="M230 12v380M18 157h363M25 345L355 25M26 373h350"/>
+ <path stroke="#e0be79" d="M140 246V146a90 90 0 0 1 180 0v227M152 236v-90a78 78 0 0 1 156 0v227"/>
+ <path d="M164 225v-79a66 66 0 0 1 132 0v227M176 212v-66a54 54 0 0 1 108 0v227M188 200v-54a42 42 0 1 1 84 0v227"/>
+ <circle cx="230" cy="117" r="17" fill="#f3d49a" stroke="none"/>
+ <path d="M39 373V345h29v-28h29v-28h29v-28h29v-28h29v-28h29v-28h29v196z" fill="#183651"/>
+ ${stair}
+ <path stroke="#daba7a" d="M35 373H366M350 57v315m-5-310 10-10m-10 326 10-10M330 56h35M27 345h-10"/>
+ <g fill="#e5ca92" stroke="none" font-size="11" letter-spacing="2"><text x="24" y="326">01</text><text x="197" y="157">07</text></g></svg>`
+ return `<div class="folio">
+ <section class="wrap folio-split"><div><small>Programme availability</small><h2>The framework<br><em>in practice.</em></h2>${prose(41,42)}${prose(44,45)}</div>
+ <div class="folio-sets">${[[3,5,6],[1,2,4]].map((nums,i)=>`<div><div aria-hidden="true">${nums.map(n=>`<b>0${n}</b>`).join('')}</div>${prose(42+i,43+i)}</div>`).join('')}</div></section>
+ <section class="folio-journey"><div class="wrap folio-split"><figure>${art}<figcaption>01 — 07 &nbsp; / &nbsp; 90 days</figcaption></figure>
+ <div><small>${escape(f[45])}</small><h2>Seven phases.<br><em>A personal architecture to carry forward.</em></h2><h3>${escape(f[47])}</h3>${prose(48,50)}<details><summary>How personal guidance works</summary>${prose(50,53)}</details></div></div></section>
+ <section class="wrap folio-split"><div><small>Beyond the sessions</small><h2>From guided development to <em>personal ownership.</em></h2><blockquote>${escape(f[74])}</blockquote></div>
+ <div class="folio-path">${['Guided sessions','Architectural toolkit','Independent practice','Integration call','Key handover'].map((t,i)=>`<article><h3>${t}</h3>${prose(69+i,70+i)}</article>`).join('')}</div></section>
+ <section class="folio-evidence"><div class="wrap folio-split"><div><svg width="94" height="68" viewBox="0 0 94 68" fill="none" stroke="#9d7b39" aria-hidden="true"><circle cx="33" cy="34" r="28"/><circle cx="61" cy="34" r="28"/><path d="M47 10V58M0 34H94" stroke-dasharray="2 3"/><circle cx="47" cy="34" r="4" fill="#102640"/></svg><h2>A personalised, <em>evidence-informed experience.</em></h2></div><div>${prose(76,77)}${['Research and practice','Your guide’s role','Applying what you learn','Programme details'].map((t,i)=>`<details><summary>${t}</summary>${prose(77+i,78+i)}</details>`).join('')}</div></div></section>
+ <section class="wrap folio-split"><div><small>Explore your journey</small><h2>A personal journey begins with <em>a relevant direction.</em></h2>${prose(83,84)}</div><div class="folio-links">${routes.map((id,i)=>`<a href="#journey/${id}"><b>0${[3,5,6][i]}</b>${escape(f[84+i])}<span aria-hidden="true">↗</span></a>`).join('')}</div></section>
+ <aside class="wrap folio-scope"><h2>Professional scope</h2><div>${prose(89,92)}</div></aside></div>`
+}
 function frameworkPage(){
  const f=website.framework
  return '<section class="wrap public-section framework-head"><div class="framework-intro tw-min-w-0"><div class="framework-title">'+label('About HAF')+'<h1>Six pillars.<br><em>One architectural philosophy.</em></h1></div><div class="framework-intro-copy">'+p(escape(f[4]))+'<a class="framework-jump" href="#programmes">Explore the available programmes <span aria-hidden="true">↗</span></a></div></div><div class="framework-pillar-heading"><h2>The pillars of human architecture</h2><div><span class="available-key"></span> Available consulting programmes</div></div>'+pillarDisplay(true)+'<div class="framework-summary">'+p(escape(f[5]))+p(escape(f[6]))+p(escape(f[7]))+'</div><div class="pillar-details-heading"><h2>Explore each pillar</h2><p>Learn about the focus of each part of the framework.</p></div>'+pillarDetails()+'</section>'+
  '<section class="public-journey"><div class="wrap public-section"><div class="section-heading tw-min-w-0"><div>'+label('The Human Architecture Journey™')+'<h2>Seven phases.<br><em>A personal architecture to carry forward.</em></h2></div><div>'+p('A 90-day guided experience, followed by an integration call four weeks later.')+'</div></div>'+phaseDisplay()+'<div class="phase-explanations">'+phases.map(([verb,stage],i)=>'<details><summary><b>'+String(i+1).padStart(2,'0')+'</b> '+escape(verb)+' — '+escape(stage)+'</summary>'+p(escape(f[55+i*2]||''))+'</details>').join('')+'</div></div></section>'+
- outcomes()+ '<section class="wrap editorial modern-long">'+editorial(f.slice(40,53).concat(f.slice(68)))+link('programmes','Explore your journey')+'</section>'
+ outcomes()+frameworkJournal(f)
 }
 function founderSpread(home=false){
  const heading=home?'h2':'h1'

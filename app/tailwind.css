@@ -377,3 +377,46 @@
 #site .public-journey .phase-explanations details[open] summary{color:#ffe5ae}
 #site .public-journey .phase-explanations summary:focus-visible{outline:2px solid #e5c88c;outline-offset:2px}
 #site .public-journey .phase-explanations details p{color:#e1e7ed!important}
+
+#site .folio{color:#122943;background:#fff}
+#site .folio-split,#site .folio-scope{display:grid;grid-template-columns:42% 50%;justify-content:space-between;align-items:center;padding-block:clamp(56px,7vw,112px)}
+#site .folio h2{font:500 clamp(34px,3.65vw,62px)/1.09 "Inter Variable",Arial,sans-serif;letter-spacing:-.048em;color:inherit;margin:20px 0 26px}
+#site .folio h2 em{font:italic 1.06em/1.06 Georgia,serif;color:#48637a;letter-spacing:-.04em}
+#site .folio h3{font:600 18px/1.4 "Inter Variable",Arial,sans-serif;color:inherit;margin:0}
+#site .folio p{font:400 clamp(15px,1.15vw,18px)/1.7 "Inter Variable",Arial,sans-serif;color:#475a69;margin:12px 0 0;max-width:62ch}
+#site .folio :is(small,figcaption){font:600 12px/1.6 "Inter Variable",Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;color:#81632d}
+#site .folio-sets>div{padding:25px 0;border-top:1px solid #c9d3d9}
+#site .folio-sets>div>div{display:flex;gap:12px}
+#site .folio b{font:normal 23px Georgia,serif;color:#81632d}
+#site .folio-sets b{display:grid;place-items:center;width:48px;height:56px;border-radius:28px 28px 0 0;background:#132c46;color:#ffe3a7}
+#site .folio-sets>div+div b{background:#f3f5f6;color:#445767;border:1px solid #ccd7de}
+#site .folio-journey{background:#102942;color:#fff}
+#site .folio-journey :is(small,h2 em,figcaption){color:#eacf98}
+#site .folio-journey p{color:#dae5ee}
+#site .folio figure{margin:0;text-align:center}
+.folio-art{width:100%;max-width:460px;display:block;margin:auto}
+#site .folio details{border:0;border-top:1px solid #96a7b366;margin:0;background:none;padding:0}
+#site .folio p+details{margin-top:22px}
+#site .folio summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:inherit;font-size:17px;font-weight:550;padding:18px 0;list-style:none}
+.folio summary::-webkit-details-marker{display:none}
+#site .folio summary:after{content:"+";font-size:22px;font-weight:400;color:inherit}
+#site .folio details[open] summary:after{content:"−"}
+#site .folio details p{margin:0 0 16px}
+#site .folio blockquote{font:italic clamp(22px,2vw,32px)/1.4 Georgia,serif;margin:32px 0 0;padding:0 0 0 22px;border-left:2px solid #b69a60;color:#506477}
+.folio-path article{position:relative;border-left:1px solid #c7b58a;padding:0 0 28px 30px}
+.folio-path article:last-child{border-color:transparent;padding-bottom:0}
+.folio-path article:before{content:"";position:absolute;top:6px;left:-6px;width:11px;height:11px;border-radius:50%;background:#153452;box-shadow:0 0 0 3px white,0 0 0 4px #bea66c}
+#site .folio-path p{margin-top:4px}
+.folio-evidence{background:#f5f6f5}
+#site .folio-links a{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:26px 0;border-bottom:1px solid #c8d1d9;color:#102942;font-size:clamp(17px,1.5vw,23px);text-decoration:none;transition:color .25s}
+#site .folio-links a:hover{color:#856426}
+#site .folio-scope{border-top:1px solid #c8d1d9;align-items:start;padding-block:46px;grid-template-columns:28% 68%}
+#site .folio-scope h2{font-size:24px;margin:10px 0}
+#site .folio-scope p{font-size:15px;max-width:none}
+@media(max-width:800px){
+#site .folio-split,#site .folio-scope{grid-template-columns:100%;gap:26px}
+#site .folio-journey figure{max-width:290px;margin:auto}
+#site .folio-path{padding-left:10px}
+#site .folio h2{font-size:clamp(30px,8vw,44px)}
+#site .folio-scope h2{font-size:23px;margin:0}
+}
