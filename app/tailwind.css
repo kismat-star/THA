@@ -367,3 +367,13 @@
 #site .haf-proposal strong{color:#775920;font-size:14px}
 #site .pillar-detail-grid details{scroll-margin-top:120px}
 #site .haf-start a{margin:12px 0}
+
+/* Keep the seven expandable phase titles legible on the navy journey panel. */
+#site .public-journey .phase-explanations details{background:#102640;border-color:#475c72}
+#site .public-journey .phase-explanations summary{color:#f7f9fc}
+#site .public-journey .phase-explanations summary b,
+#site .public-journey .phase-explanations summary::after{color:#e5c88c}
+#site .public-journey .phase-explanations summary:is(:hover,:focus-visible),
+#site .public-journey .phase-explanations details[open] summary{color:#ffe5ae}
+#site .public-journey .phase-explanations summary:focus-visible{outline:2px solid #e5c88c;outline-offset:2px}
+#site .public-journey .phase-explanations details p{color:#e1e7ed!important}
