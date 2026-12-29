@@ -216,3 +216,21 @@
 #site .model-steps button{width:36px;height:36px;border-radius:50%;border:1px solid #cad2da;color:#102640;font:20px Arial}
 #site .model-steps button:hover{background:#102640;color:white}
 @media(max-width:900px){#site.public-home .light-intro{grid-template-columns:1fr;gap:26px}.haf-model{max-width:440px}.model-info{min-height:175px}}
+
+#site.public-home .light-intro{grid-template-columns:1fr 1fr;gap:4%;padding-block:clamp(32px,4vw,64px)}
+#site.public-home .light-intro h1{font-size:clamp(35px,3.86vw,61px)}
+#site .haf-model{max-width:620px;border-radius:26px;overflow:hidden;background:radial-gradient(ellipse at 53% 30%,#254567,#0e233d 65%);color:white}
+.model-art{margin:2% 1% 0}
+.model-columns{left:22.4%;width:59.1%;top:27.7%;height:36.6%}
+#site .model-columns button svg{filter:drop-shadow(3px 4px 3px #0005)}
+#site .model-columns button[aria-pressed=true] svg{filter:brightness(1.16) drop-shadow(0 0 8px #ffeabd66);transform:translateY(-5px)}
+#site .model-columns button[aria-pressed=true]:after{border-bottom-color:#f5d797}
+#site .model-info{border-top:1px solid #ffffff30;background:#0a1e35;padding:20px 6%;min-height:172px}
+#site .model-copy small,#site .model-copy .model-link{color:#f4d599}
+#site .model-copy h3{color:white;font-size:clamp(20px,1.85vw,28px);margin-right:96px}
+#site.public-home .light-intro .model-info .model-copy p,#site .model-status{color:#d5e0eb!important}
+#site .model-steps{right:5%;top:22px}
+#site .model-steps button{width:42px;height:42px;border-color:#ffffff54;color:white}
+#site .model-steps button:hover{background:#fff;color:#102640}
+@media(max-width:900px){#site.public-home .light-intro{grid-template-columns:1fr}#site.public-home .light-intro h1{font-size:clamp(28px,6.9vw,54px)}}
+@media(max-width:500px){#site .model-info{padding:17px 5%;min-height:202px}#site .model-copy h3{margin:16px 0 0}#site .model-steps{top:6px}#site .model-steps button{width:38px;height:38px}}
